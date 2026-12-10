@@ -1,0 +1,2628 @@
+{
+  "version": 1,
+  "source": "ARTICLES.xlsx",
+  "source_sha256": "3f240df0b31b646efcdf6d15535a253390d9ca6c2ef562abe6721b4de81167f2",
+  "created_date": "2026-12-04",
+  "identity": "one permanent barcode per exact article number; group/price/size/colour do not change barcode identity",
+  "records": [
+    {
+      "article_code": "9009",
+      "article_key": "9009",
+      "value": "A:9009",
+      "audience": "Gents",
+      "source_rows": [
+        4
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9247",
+      "article_key": "9247",
+      "value": "A:9247",
+      "audience": "Gents",
+      "source_rows": [
+        5
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9249",
+      "article_key": "9249",
+      "value": "A:9249",
+      "audience": "Gents",
+      "source_rows": [
+        6
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9250",
+      "article_key": "9250",
+      "value": "A:9250",
+      "audience": "Gents",
+      "source_rows": [
+        7
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9251",
+      "article_key": "9251",
+      "value": "A:9251",
+      "audience": "Gents",
+      "source_rows": [
+        8
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9257",
+      "article_key": "9257",
+      "value": "A:9257",
+      "audience": "Gents",
+      "source_rows": [
+        9
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9259",
+      "article_key": "9259",
+      "value": "A:9259",
+      "audience": "Gents",
+      "source_rows": [
+        10
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9260",
+      "article_key": "9260",
+      "value": "A:9260",
+      "audience": "Gents",
+      "source_rows": [
+        11
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9261",
+      "article_key": "9261",
+      "value": "A:9261",
+      "audience": "Gents",
+      "source_rows": [
+        12
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9264",
+      "article_key": "9264",
+      "value": "A:9264",
+      "audience": "Gents",
+      "source_rows": [
+        13
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9265",
+      "article_key": "9265",
+      "value": "A:9265",
+      "audience": "Gents",
+      "source_rows": [
+        14
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9266",
+      "article_key": "9266",
+      "value": "A:9266",
+      "audience": "Gents",
+      "source_rows": [
+        15
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9267",
+      "article_key": "9267",
+      "value": "A:9267",
+      "audience": "Gents",
+      "source_rows": [
+        16
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9268",
+      "article_key": "9268",
+      "value": "A:9268",
+      "audience": "Gents",
+      "source_rows": [
+        17
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9269",
+      "article_key": "9269",
+      "value": "A:9269",
+      "audience": "Gents",
+      "source_rows": [
+        18
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9270",
+      "article_key": "9270",
+      "value": "A:9270",
+      "audience": "Gents",
+      "source_rows": [
+        19
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9272",
+      "article_key": "9272",
+      "value": "A:9272",
+      "audience": "Gents",
+      "source_rows": [
+        20
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9273",
+      "article_key": "9273",
+      "value": "A:9273",
+      "audience": "Gents",
+      "source_rows": [
+        21
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9274",
+      "article_key": "9274",
+      "value": "A:9274",
+      "audience": "Gents",
+      "source_rows": [
+        22
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9275",
+      "article_key": "9275",
+      "value": "A:9275",
+      "audience": "Gents",
+      "source_rows": [
+        23
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9278",
+      "article_key": "9278",
+      "value": "A:9278",
+      "audience": "Gents",
+      "source_rows": [
+        24
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9279",
+      "article_key": "9279",
+      "value": "A:9279",
+      "audience": "Gents",
+      "source_rows": [
+        25
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9280",
+      "article_key": "9280",
+      "value": "A:9280",
+      "audience": "Gents",
+      "source_rows": [
+        26
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9281",
+      "article_key": "9281",
+      "value": "A:9281",
+      "audience": "Gents",
+      "source_rows": [
+        27
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9282",
+      "article_key": "9282",
+      "value": "A:9282",
+      "audience": "Gents",
+      "source_rows": [
+        28
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9283",
+      "article_key": "9283",
+      "value": "A:9283",
+      "audience": "Gents",
+      "source_rows": [
+        29
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9284",
+      "article_key": "9284",
+      "value": "A:9284",
+      "audience": "Gents",
+      "source_rows": [
+        30
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9285",
+      "article_key": "9285",
+      "value": "A:9285",
+      "audience": "Gents",
+      "source_rows": [
+        31
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9286",
+      "article_key": "9286",
+      "value": "A:9286",
+      "audience": "Gents",
+      "source_rows": [
+        32
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9287",
+      "article_key": "9287",
+      "value": "A:9287",
+      "audience": "Gents",
+      "source_rows": [
+        33
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9290",
+      "article_key": "9290",
+      "value": "A:9290",
+      "audience": "Gents",
+      "source_rows": [
+        34
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9291",
+      "article_key": "9291",
+      "value": "A:9291",
+      "audience": "Gents",
+      "source_rows": [
+        35
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9292",
+      "article_key": "9292",
+      "value": "A:9292",
+      "audience": "Gents",
+      "source_rows": [
+        36
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9293",
+      "article_key": "9293",
+      "value": "A:9293",
+      "audience": "Gents",
+      "source_rows": [
+        37
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9294",
+      "article_key": "9294",
+      "value": "A:9294",
+      "audience": "Gents",
+      "source_rows": [
+        38
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9296",
+      "article_key": "9296",
+      "value": "A:9296",
+      "audience": "Gents",
+      "source_rows": [
+        39
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9287-SANDAL",
+      "article_key": "9287-SANDAL",
+      "value": "A:9287-SANDAL",
+      "audience": "Gents",
+      "source_rows": [
+        40
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9282-SANDAL",
+      "article_key": "9282-SANDAL",
+      "value": "A:9282-SANDAL",
+      "audience": "Gents",
+      "source_rows": [
+        41
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9297",
+      "article_key": "9297",
+      "value": "A:9297",
+      "audience": "Gents",
+      "source_rows": [
+        42
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9298",
+      "article_key": "9298",
+      "value": "A:9298",
+      "audience": "Gents",
+      "source_rows": [
+        43
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9299",
+      "article_key": "9299",
+      "value": "A:9299",
+      "audience": "Gents",
+      "source_rows": [
+        44
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9300",
+      "article_key": "9300",
+      "value": "A:9300",
+      "audience": "Gents",
+      "source_rows": [
+        45
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9301",
+      "article_key": "9301",
+      "value": "A:9301",
+      "audience": "Gents",
+      "source_rows": [
+        46
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9302",
+      "article_key": "9302",
+      "value": "A:9302",
+      "audience": "Gents",
+      "source_rows": [
+        47
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9303",
+      "article_key": "9303",
+      "value": "A:9303",
+      "audience": "Gents",
+      "source_rows": [
+        48
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9304",
+      "article_key": "9304",
+      "value": "A:9304",
+      "audience": "Gents",
+      "source_rows": [
+        49
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9304(STITCHED)",
+      "article_key": "9304(STITCHED)",
+      "value": "A:9304(STITCHED)",
+      "audience": "Gents",
+      "source_rows": [
+        50
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9305",
+      "article_key": "9305",
+      "value": "A:9305",
+      "audience": "Gents",
+      "source_rows": [
+        51
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9306",
+      "article_key": "9306",
+      "value": "A:9306",
+      "audience": "Gents",
+      "source_rows": [
+        52
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9307",
+      "article_key": "9307",
+      "value": "A:9307",
+      "audience": null,
+      "source_rows": [
+        53,
+        174
+      ],
+      "groups": [
+        "Gents",
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "9308",
+      "article_key": "9308",
+      "value": "A:9308",
+      "audience": "Gents",
+      "source_rows": [
+        54
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9309",
+      "article_key": "9309",
+      "value": "A:9309",
+      "audience": "Gents",
+      "source_rows": [
+        55
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9311",
+      "article_key": "9311",
+      "value": "A:9311",
+      "audience": "Gents",
+      "source_rows": [
+        56
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9312",
+      "article_key": "9312",
+      "value": "A:9312",
+      "audience": "Gents",
+      "source_rows": [
+        57
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9313",
+      "article_key": "9313",
+      "value": "A:9313",
+      "audience": "Gents",
+      "source_rows": [
+        58
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9316",
+      "article_key": "9316",
+      "value": "A:9316",
+      "audience": "Gents",
+      "source_rows": [
+        59
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9317",
+      "article_key": "9317",
+      "value": "A:9317",
+      "audience": "Gents",
+      "source_rows": [
+        60
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9318",
+      "article_key": "9318",
+      "value": "A:9318",
+      "audience": "Gents",
+      "source_rows": [
+        61
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9319",
+      "article_key": "9319",
+      "value": "A:9319",
+      "audience": "Gents",
+      "source_rows": [
+        62
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9320",
+      "article_key": "9320",
+      "value": "A:9320",
+      "audience": "Gents",
+      "source_rows": [
+        63
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9321",
+      "article_key": "9321",
+      "value": "A:9321",
+      "audience": "Gents",
+      "source_rows": [
+        64
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9322",
+      "article_key": "9322",
+      "value": "A:9322",
+      "audience": "Gents",
+      "source_rows": [
+        65
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9323",
+      "article_key": "9323",
+      "value": "A:9323",
+      "audience": "Gents",
+      "source_rows": [
+        66
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9324",
+      "article_key": "9324",
+      "value": "A:9324",
+      "audience": "Gents",
+      "source_rows": [
+        67
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9325",
+      "article_key": "9325",
+      "value": "A:9325",
+      "audience": "Gents",
+      "source_rows": [
+        68
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9326",
+      "article_key": "9326",
+      "value": "A:9326",
+      "audience": "Gents",
+      "source_rows": [
+        69
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9327",
+      "article_key": "9327",
+      "value": "A:9327",
+      "audience": "Gents",
+      "source_rows": [
+        70
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9328",
+      "article_key": "9328",
+      "value": "A:9328",
+      "audience": "Gents",
+      "source_rows": [
+        71
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9329",
+      "article_key": "9329",
+      "value": "A:9329",
+      "audience": "Gents",
+      "source_rows": [
+        72
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9330",
+      "article_key": "9330",
+      "value": "A:9330",
+      "audience": "Gents",
+      "source_rows": [
+        73
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9331",
+      "article_key": "9331",
+      "value": "A:9331",
+      "audience": "Gents",
+      "source_rows": [
+        74
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9332",
+      "article_key": "9332",
+      "value": "A:9332",
+      "audience": "Gents",
+      "source_rows": [
+        75
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9333",
+      "article_key": "9333",
+      "value": "A:9333",
+      "audience": "Gents",
+      "source_rows": [
+        76
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9334",
+      "article_key": "9334",
+      "value": "A:9334",
+      "audience": "Gents",
+      "source_rows": [
+        77
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9335",
+      "article_key": "9335",
+      "value": "A:9335",
+      "audience": "Gents",
+      "source_rows": [
+        78
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9336",
+      "article_key": "9336",
+      "value": "A:9336",
+      "audience": "Gents",
+      "source_rows": [
+        79
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9337",
+      "article_key": "9337",
+      "value": "A:9337",
+      "audience": "Gents",
+      "source_rows": [
+        80
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9338",
+      "article_key": "9338",
+      "value": "A:9338",
+      "audience": "Gents",
+      "source_rows": [
+        81
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9339",
+      "article_key": "9339",
+      "value": "A:9339",
+      "audience": "Gents",
+      "source_rows": [
+        82
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9340",
+      "article_key": "9340",
+      "value": "A:9340",
+      "audience": "Gents",
+      "source_rows": [
+        83
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9341",
+      "article_key": "9341",
+      "value": "A:9341",
+      "audience": "Gents",
+      "source_rows": [
+        84
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9342",
+      "article_key": "9342",
+      "value": "A:9342",
+      "audience": "Gents",
+      "source_rows": [
+        85
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9343",
+      "article_key": "9343",
+      "value": "A:9343",
+      "audience": "Gents",
+      "source_rows": [
+        86
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9344",
+      "article_key": "9344",
+      "value": "A:9344",
+      "audience": "Gents",
+      "source_rows": [
+        87
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "9345",
+      "article_key": "9345",
+      "value": "A:9345",
+      "audience": "Gents",
+      "source_rows": [
+        88
+      ],
+      "groups": [
+        "Gents"
+      ]
+    },
+    {
+      "article_code": "2000",
+      "article_key": "2000",
+      "value": "A:2000",
+      "audience": "Boys",
+      "source_rows": [
+        89
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2005",
+      "article_key": "2005",
+      "value": "A:2005",
+      "audience": "Boys",
+      "source_rows": [
+        90
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2006",
+      "article_key": "2006",
+      "value": "A:2006",
+      "audience": "Boys",
+      "source_rows": [
+        91
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2007",
+      "article_key": "2007",
+      "value": "A:2007",
+      "audience": "Boys",
+      "source_rows": [
+        92
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2008",
+      "article_key": "2008",
+      "value": "A:2008",
+      "audience": "Boys",
+      "source_rows": [
+        93
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2009",
+      "article_key": "2009",
+      "value": "A:2009",
+      "audience": "Boys",
+      "source_rows": [
+        94
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2010(S)",
+      "article_key": "2010(S)",
+      "value": "A:2010(S)",
+      "audience": "Boys",
+      "source_rows": [
+        95
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2010(L)",
+      "article_key": "2010(L)",
+      "value": "A:2010(L)",
+      "audience": "Boys",
+      "source_rows": [
+        96
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2011(S)",
+      "article_key": "2011(S)",
+      "value": "A:2011(S)",
+      "audience": "Boys",
+      "source_rows": [
+        97
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2011(L)",
+      "article_key": "2011(L)",
+      "value": "A:2011(L)",
+      "audience": "Boys",
+      "source_rows": [
+        98
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2012",
+      "article_key": "2012",
+      "value": "A:2012",
+      "audience": "Boys",
+      "source_rows": [
+        99
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2013(S)",
+      "article_key": "2013(S)",
+      "value": "A:2013(S)",
+      "audience": "Boys",
+      "source_rows": [
+        100
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2013(L)",
+      "article_key": "2013(L)",
+      "value": "A:2013(L)",
+      "audience": "Boys",
+      "source_rows": [
+        101
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2014(S)",
+      "article_key": "2014(S)",
+      "value": "A:2014(S)",
+      "audience": "Boys",
+      "source_rows": [
+        102
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2014(L)",
+      "article_key": "2014(L)",
+      "value": "A:2014(L)",
+      "audience": "Boys",
+      "source_rows": [
+        103
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2015",
+      "article_key": "2015",
+      "value": "A:2015",
+      "audience": "Boys",
+      "source_rows": [
+        104
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2016(S)",
+      "article_key": "2016(S)",
+      "value": "A:2016(S)",
+      "audience": "Boys",
+      "source_rows": [
+        105
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2016(L)",
+      "article_key": "2016(L)",
+      "value": "A:2016(L)",
+      "audience": "Boys",
+      "source_rows": [
+        106
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2017(S)",
+      "article_key": "2017(S)",
+      "value": "A:2017(S)",
+      "audience": "Boys",
+      "source_rows": [
+        107
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2017(L)",
+      "article_key": "2017(L)",
+      "value": "A:2017(L)",
+      "audience": "Boys",
+      "source_rows": [
+        108
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2019",
+      "article_key": "2019",
+      "value": "A:2019",
+      "audience": "Boys",
+      "source_rows": [
+        109
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2020(S)",
+      "article_key": "2020(S)",
+      "value": "A:2020(S)",
+      "audience": "Boys",
+      "source_rows": [
+        110,
+        232
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2020(L)",
+      "article_key": "2020(L)",
+      "value": "A:2020(L)",
+      "audience": "Boys",
+      "source_rows": [
+        111,
+        233,
+        234
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2021",
+      "article_key": "2021",
+      "value": "A:2021",
+      "audience": "Boys",
+      "source_rows": [
+        112
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2022",
+      "article_key": "2022",
+      "value": "A:2022",
+      "audience": "Boys",
+      "source_rows": [
+        113
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2023",
+      "article_key": "2023",
+      "value": "A:2023",
+      "audience": "Boys",
+      "source_rows": [
+        114
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2024",
+      "article_key": "2024",
+      "value": "A:2024",
+      "audience": "Boys",
+      "source_rows": [
+        115
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2025",
+      "article_key": "2025",
+      "value": "A:2025",
+      "audience": "Boys",
+      "source_rows": [
+        116
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2026",
+      "article_key": "2026",
+      "value": "A:2026",
+      "audience": "Boys",
+      "source_rows": [
+        117
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2027",
+      "article_key": "2027",
+      "value": "A:2027",
+      "audience": "Boys",
+      "source_rows": [
+        118
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2028",
+      "article_key": "2028",
+      "value": "A:2028",
+      "audience": "Boys",
+      "source_rows": [
+        119
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2029",
+      "article_key": "2029",
+      "value": "A:2029",
+      "audience": "Boys",
+      "source_rows": [
+        120
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2030 (S)",
+      "article_key": "2030 (S)",
+      "value": "A:2030 (S)",
+      "audience": "Boys",
+      "source_rows": [
+        121
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2030 (L)",
+      "article_key": "2030 (L)",
+      "value": "A:2030 (L)",
+      "audience": "Boys",
+      "source_rows": [
+        122
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2031",
+      "article_key": "2031",
+      "value": "A:2031",
+      "audience": "Boys",
+      "source_rows": [
+        123
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2032",
+      "article_key": "2032",
+      "value": "A:2032",
+      "audience": "Boys",
+      "source_rows": [
+        124
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "2033",
+      "article_key": "2033",
+      "value": "A:2033",
+      "audience": "Boys",
+      "source_rows": [
+        125
+      ],
+      "groups": [
+        "Boys"
+      ]
+    },
+    {
+      "article_code": "1052",
+      "article_key": "1052",
+      "value": "A:1052",
+      "audience": "Girls",
+      "source_rows": [
+        126
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1053",
+      "article_key": "1053",
+      "value": "A:1053",
+      "audience": "Girls",
+      "source_rows": [
+        127
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1059",
+      "article_key": "1059",
+      "value": "A:1059",
+      "audience": "Girls",
+      "source_rows": [
+        128
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1060",
+      "article_key": "1060",
+      "value": "A:1060",
+      "audience": "Girls",
+      "source_rows": [
+        129
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1055",
+      "article_key": "1055",
+      "value": "A:1055",
+      "audience": "Girls",
+      "source_rows": [
+        130
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1061",
+      "article_key": "1061",
+      "value": "A:1061",
+      "audience": "Girls",
+      "source_rows": [
+        131
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1062",
+      "article_key": "1062",
+      "value": "A:1062",
+      "audience": "Girls",
+      "source_rows": [
+        132
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1065",
+      "article_key": "1065",
+      "value": "A:1065",
+      "audience": "Girls",
+      "source_rows": [
+        133
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1066",
+      "article_key": "1066",
+      "value": "A:1066",
+      "audience": "Girls",
+      "source_rows": [
+        134
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1058",
+      "article_key": "1058",
+      "value": "A:1058",
+      "audience": "Girls",
+      "source_rows": [
+        135
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1067",
+      "article_key": "1067",
+      "value": "A:1067",
+      "audience": "Girls",
+      "source_rows": [
+        136
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1068",
+      "article_key": "1068",
+      "value": "A:1068",
+      "audience": "Girls",
+      "source_rows": [
+        137
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1079",
+      "article_key": "1079",
+      "value": "A:1079",
+      "audience": "Girls",
+      "source_rows": [
+        138
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1080",
+      "article_key": "1080",
+      "value": "A:1080",
+      "audience": "Girls",
+      "source_rows": [
+        139
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1081",
+      "article_key": "1081",
+      "value": "A:1081",
+      "audience": "Girls",
+      "source_rows": [
+        140
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1083",
+      "article_key": "1083",
+      "value": "A:1083",
+      "audience": "Girls",
+      "source_rows": [
+        141
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1084",
+      "article_key": "1084",
+      "value": "A:1084",
+      "audience": "Girls",
+      "source_rows": [
+        142
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1088",
+      "article_key": "1088",
+      "value": "A:1088",
+      "audience": "Girls",
+      "source_rows": [
+        143
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1086",
+      "article_key": "1086",
+      "value": "A:1086",
+      "audience": "Girls",
+      "source_rows": [
+        144
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1089",
+      "article_key": "1089",
+      "value": "A:1089",
+      "audience": "Girls",
+      "source_rows": [
+        145
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1090",
+      "article_key": "1090",
+      "value": "A:1090",
+      "audience": "Girls",
+      "source_rows": [
+        146,
+        154
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1091",
+      "article_key": "1091",
+      "value": "A:1091",
+      "audience": "Girls",
+      "source_rows": [
+        147
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1092",
+      "article_key": "1092",
+      "value": "A:1092",
+      "audience": "Girls",
+      "source_rows": [
+        148
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1093",
+      "article_key": "1093",
+      "value": "A:1093",
+      "audience": "Girls",
+      "source_rows": [
+        149
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1094",
+      "article_key": "1094",
+      "value": "A:1094",
+      "audience": "Girls",
+      "source_rows": [
+        150
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1095",
+      "article_key": "1095",
+      "value": "A:1095",
+      "audience": "Girls",
+      "source_rows": [
+        151
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1096",
+      "article_key": "1096",
+      "value": "A:1096",
+      "audience": "Girls",
+      "source_rows": [
+        152
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1097",
+      "article_key": "1097",
+      "value": "A:1097",
+      "audience": "Girls",
+      "source_rows": [
+        153
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1098",
+      "article_key": "1098",
+      "value": "A:1098",
+      "audience": "Girls",
+      "source_rows": [
+        155
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1099",
+      "article_key": "1099",
+      "value": "A:1099",
+      "audience": "Girls",
+      "source_rows": [
+        156
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "CYS01",
+      "article_key": "CYS01",
+      "value": "A:CYS01",
+      "audience": "Girls",
+      "source_rows": [
+        157
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "CYS02",
+      "article_key": "CYS02",
+      "value": "A:CYS02",
+      "audience": "Girls",
+      "source_rows": [
+        158
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "CYS03",
+      "article_key": "CYS03",
+      "value": "A:CYS03",
+      "audience": "Girls",
+      "source_rows": [
+        159
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "CYS04",
+      "article_key": "CYS04",
+      "value": "A:CYS04",
+      "audience": "Girls",
+      "source_rows": [
+        160
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "CYS05",
+      "article_key": "CYS05",
+      "value": "A:CYS05",
+      "audience": "Girls",
+      "source_rows": [
+        161
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "CYS06",
+      "article_key": "CYS06",
+      "value": "A:CYS06",
+      "audience": "Girls",
+      "source_rows": [
+        162
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2301",
+      "article_key": "2301",
+      "value": "A:2301",
+      "audience": "Girls",
+      "source_rows": [
+        163
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2302",
+      "article_key": "2302",
+      "value": "A:2302",
+      "audience": "Girls",
+      "source_rows": [
+        164
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2303",
+      "article_key": "2303",
+      "value": "A:2303",
+      "audience": "Girls",
+      "source_rows": [
+        165
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2304",
+      "article_key": "2304",
+      "value": "A:2304",
+      "audience": "Girls",
+      "source_rows": [
+        166
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2305",
+      "article_key": "2305",
+      "value": "A:2305",
+      "audience": "Girls",
+      "source_rows": [
+        167
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2306",
+      "article_key": "2306",
+      "value": "A:2306",
+      "audience": "Girls",
+      "source_rows": [
+        168
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2307",
+      "article_key": "2307",
+      "value": "A:2307",
+      "audience": "Girls",
+      "source_rows": [
+        169
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2308",
+      "article_key": "2308",
+      "value": "A:2308",
+      "audience": "Girls",
+      "source_rows": [
+        170
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2309",
+      "article_key": "2309",
+      "value": "A:2309",
+      "audience": "Girls",
+      "source_rows": [
+        171
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2310",
+      "article_key": "2310",
+      "value": "A:2310",
+      "audience": "Girls",
+      "source_rows": [
+        172
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2311",
+      "article_key": "2311",
+      "value": "A:2311",
+      "audience": "Girls",
+      "source_rows": [
+        173
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2313",
+      "article_key": "2313",
+      "value": "A:2313",
+      "audience": "Girls",
+      "source_rows": [
+        175
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2314",
+      "article_key": "2314",
+      "value": "A:2314",
+      "audience": "Girls",
+      "source_rows": [
+        176
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2315(S)",
+      "article_key": "2315(S)",
+      "value": "A:2315(S)",
+      "audience": "Girls",
+      "source_rows": [
+        177,
+        235
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2315(L)",
+      "article_key": "2315(L)",
+      "value": "A:2315(L)",
+      "audience": "Girls",
+      "source_rows": [
+        178,
+        236
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2317",
+      "article_key": "2317",
+      "value": "A:2317",
+      "audience": "Girls",
+      "source_rows": [
+        179
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2401(G)",
+      "article_key": "2401(G)",
+      "value": "A:2401(G)",
+      "audience": "Girls",
+      "source_rows": [
+        180
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2403(G)",
+      "article_key": "2403(G)",
+      "value": "A:2403(G)",
+      "audience": "Girls",
+      "source_rows": [
+        181
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2408(G)/WP",
+      "article_key": "2408(G)/WP",
+      "value": "A:2408(G)/WP",
+      "audience": "Girls",
+      "source_rows": [
+        182
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2408(G)/WOP",
+      "article_key": "2408(G)/WOP",
+      "value": "A:2408(G)/WOP",
+      "audience": "Girls",
+      "source_rows": [
+        183
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2305(L)",
+      "article_key": "2305(L)",
+      "value": "A:2305(L)",
+      "audience": "Girls",
+      "source_rows": [
+        184
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2306(L)",
+      "article_key": "2306(L)",
+      "value": "A:2306(L)",
+      "audience": "Girls",
+      "source_rows": [
+        185
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2402(L)",
+      "article_key": "2402(L)",
+      "value": "A:2402(L)",
+      "audience": "Girls",
+      "source_rows": [
+        186
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2405(L)",
+      "article_key": "2405(L)",
+      "value": "A:2405(L)",
+      "audience": "Girls",
+      "source_rows": [
+        187
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2406(L)",
+      "article_key": "2406(L)",
+      "value": "A:2406(L)",
+      "audience": "Girls",
+      "source_rows": [
+        188
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2318",
+      "article_key": "2318",
+      "value": "A:2318",
+      "audience": "Girls",
+      "source_rows": [
+        189
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2410",
+      "article_key": "2410",
+      "value": "A:2410",
+      "audience": "Girls",
+      "source_rows": [
+        190
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2411",
+      "article_key": "2411",
+      "value": "A:2411",
+      "audience": "Girls",
+      "source_rows": [
+        191
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2412",
+      "article_key": "2412",
+      "value": "A:2412",
+      "audience": "Girls",
+      "source_rows": [
+        192
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2413",
+      "article_key": "2413",
+      "value": "A:2413",
+      "audience": "Girls",
+      "source_rows": [
+        193
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2501",
+      "article_key": "2501",
+      "value": "A:2501",
+      "audience": "Girls",
+      "source_rows": [
+        194
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "1100",
+      "article_key": "1100",
+      "value": "A:1100",
+      "audience": null,
+      "source_rows": [
+        195
+      ],
+      "groups": []
+    },
+    {
+      "article_code": "2319(S)",
+      "article_key": "2319(S)",
+      "value": "A:2319(S)",
+      "audience": null,
+      "source_rows": [
+        196
+      ],
+      "groups": []
+    },
+    {
+      "article_code": "2319(L)",
+      "article_key": "2319(L)",
+      "value": "A:2319(L)",
+      "audience": null,
+      "source_rows": [
+        197
+      ],
+      "groups": []
+    },
+    {
+      "article_code": "2623",
+      "article_key": "2623",
+      "value": "A:2623",
+      "audience": "Girls",
+      "source_rows": [
+        198,
+        201
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2620",
+      "article_key": "2620",
+      "value": "A:2620",
+      "audience": "Girls",
+      "source_rows": [
+        199
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2621",
+      "article_key": "2621",
+      "value": "A:2621",
+      "audience": "Girls",
+      "source_rows": [
+        200
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2624",
+      "article_key": "2624",
+      "value": "A:2624",
+      "audience": "Girls",
+      "source_rows": [
+        202
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2660",
+      "article_key": "2660",
+      "value": "A:2660",
+      "audience": "Girls",
+      "source_rows": [
+        203
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2661",
+      "article_key": "2661",
+      "value": "A:2661",
+      "audience": "Girls",
+      "source_rows": [
+        204
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2662",
+      "article_key": "2662",
+      "value": "A:2662",
+      "audience": "Girls",
+      "source_rows": [
+        205
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2664",
+      "article_key": "2664",
+      "value": "A:2664",
+      "audience": "Girls",
+      "source_rows": [
+        206
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2663",
+      "article_key": "2663",
+      "value": "A:2663",
+      "audience": "Girls",
+      "source_rows": [
+        207
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2665",
+      "article_key": "2665",
+      "value": "A:2665",
+      "audience": "Girls",
+      "source_rows": [
+        208
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2610",
+      "article_key": "2610",
+      "value": "A:2610",
+      "audience": "Girls",
+      "source_rows": [
+        209
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2414",
+      "article_key": "2414",
+      "value": "A:2414",
+      "audience": "Girls",
+      "source_rows": [
+        210
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2417",
+      "article_key": "2417",
+      "value": "A:2417",
+      "audience": "Girls",
+      "source_rows": [
+        211
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "2666",
+      "article_key": "2666",
+      "value": "A:2666",
+      "audience": "Girls",
+      "source_rows": [
+        212
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5050",
+      "article_key": "5050",
+      "value": "A:5050",
+      "audience": "Girls",
+      "source_rows": [
+        213
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5051",
+      "article_key": "5051",
+      "value": "A:5051",
+      "audience": "Girls",
+      "source_rows": [
+        214
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5052",
+      "article_key": "5052",
+      "value": "A:5052",
+      "audience": "Girls",
+      "source_rows": [
+        215
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5053",
+      "article_key": "5053",
+      "value": "A:5053",
+      "audience": "Girls",
+      "source_rows": [
+        216
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5054",
+      "article_key": "5054",
+      "value": "A:5054",
+      "audience": "Girls",
+      "source_rows": [
+        217
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5055",
+      "article_key": "5055",
+      "value": "A:5055",
+      "audience": "Girls",
+      "source_rows": [
+        218
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5056",
+      "article_key": "5056",
+      "value": "A:5056",
+      "audience": "Girls",
+      "source_rows": [
+        219
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5057",
+      "article_key": "5057",
+      "value": "A:5057",
+      "audience": "Girls",
+      "source_rows": [
+        220
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5058(BK)",
+      "article_key": "5058(BK)",
+      "value": "A:5058(BK)",
+      "audience": "Girls",
+      "source_rows": [
+        221
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5058(MR)",
+      "article_key": "5058(MR)",
+      "value": "A:5058(MR)",
+      "audience": "Girls",
+      "source_rows": [
+        222
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "5058(PK)",
+      "article_key": "5058(PK)",
+      "value": "A:5058(PK)",
+      "audience": "Girls",
+      "source_rows": [
+        223
+      ],
+      "groups": [
+        "Girls"
+      ]
+    },
+    {
+      "article_code": "9304(STRICHED)",
+      "article_key": "9304(STRICHED)",
+      "value": "A:9304(STRICHED)",
+      "audience": "Gents",
+      "source_rows": [
+        231
+      ],
+      "groups": [
+        "Gents"
+      ]
+    }
+  ]
+}

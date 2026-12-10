@@ -5,7 +5,8 @@ const {spawnSync} = require('node:child_process');
 const repository = path.resolve(__dirname, '..');
 const frontend = path.join(repository, 'frontend');
 const php = process.env.AEROSOFT_BUILD_PHP || 'D:/Software/Xammp/php/php.exe';
-const isUpdate = process.argv.includes('--update');
+const barcodeUpdate = process.argv.includes('--barcode-update');
+const isUpdate = process.argv.includes('--update') || barcodeUpdate;
 function run(binary, args, cwd = repository, env = process.env) {
   const result = spawnSync(binary, args, {cwd,env,stdio:'inherit'});
   if(result.error || result.status !== 0) throw new Error('Build step failed: '+path.basename(binary));
@@ -15,7 +16,7 @@ run(process.execPath, [path.join(frontend,'node_modules/vite/bin/vite.js'),'buil
 const output = path.join(repository,'output/hosting');
 fs.mkdirSync(output,{recursive:true});
 const stamp = new Date().toISOString().replace(/[:.]/g,'-');
-const name = 'AeroSoft360-cPanel-'+(isUpdate ? 'update-' : 'staging-')+stamp;
+const name = 'AeroSoft360-cPanel-'+(barcodeUpdate ? 'barcode-update-' : isUpdate ? 'update-' : 'staging-')+stamp;
 const root = path.join(output,name);
 if(fs.existsSync(root)) throw new Error('Build directory already exists');
 fs.mkdirSync(root);
@@ -38,6 +39,7 @@ fs.mkdirSync(path.join(app,'bootstrap/cache'),{recursive:true});
 if (!isUpdate) fs.writeFileSync(path.join(app,'bootstrap/cache/.gitkeep'),'');
 for(const entry of ['app.php','providers.php'])if(fs.existsSync(path.join(repository,'backend/bootstrap',entry)))copy(path.join(repository,'backend/bootstrap',entry),path.join(app,'bootstrap',entry));
 copy(path.join(repository,'backend/database/migrations'),path.join(app,'database/migrations'));
+copy(path.join(repository,'backend/database/data'),path.join(app,'database/data'));
 for(const filename of ['artisan','composer.json','composer.lock'])copy(path.join(repository,'backend',filename),path.join(app,filename));
 for(const directory of isUpdate ? [] : ['storage/app/private/database-backups','storage/framework/cache/data','storage/framework/sessions','storage/framework/views','storage/logs']) {
   const folder=path.join(app,directory);fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'.gitkeep'),'');
@@ -47,7 +49,7 @@ copy(path.join(repository,'deployment/cpanel/hosting-check.php'),path.join(app,'
 copy(path.join(frontend,'dist'),web);
 copy(path.join(repository,'deployment/cpanel/public/index.php'),path.join(web,'index.php'));
 copy(path.join(repository,'deployment/cpanel/public/.htaccess'),path.join(web,'.htaccess'));
-copy(path.join(repository,'deployment/cpanel',isUpdate ? 'UPDATE-INSTRUCTIONS.md' : 'START-HERE.md'),path.join(root,'START-HERE.md'));
+copy(path.join(repository,'deployment/cpanel',barcodeUpdate ? 'BARCODE-UPDATE.md' : isUpdate ? 'UPDATE-INSTRUCTIONS.md' : 'START-HERE.md'),path.join(root,'START-HERE.md'));
 const manifest={created_at:new Date().toISOString(),target_host:'erp.supuncompanies.com',target_ip:'159.198.36.23',status:isUpdate ? 'application update; preserve live environment, database and runtime storage; administrator installation and verification required' : 'staging; credentials, database, TLS and framework-support prerequisites still required',files:[]};
 function inspect(directory) {
   for(const entry of fs.readdirSync(directory)) {

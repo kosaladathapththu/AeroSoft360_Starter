@@ -17,6 +17,23 @@ use Illuminate\Support\Facades\Route;
 Route::prefix("v1")->group(function (): void {
     Route::post("/auth/login", [AuthController::class, "login"]);
     Route::middleware("token.auth")->group(function (): void {
+        Route::get('/barcode', [\App\Http\Controllers\Api\BarcodeController::class, 'index'])->middleware('permission:workspace.view');
+        Route::get('/barcode/scan', [\App\Http\Controllers\Api\BarcodeController::class, 'scan'])->middleware('permission:workspace.view');
+        Route::prefix('barcode')->middleware('permission:admin.manage')->group(function (): void {
+            $controller = \App\Http\Controllers\Api\BarcodeController::class;
+            Route::post('/unlock', [$controller, 'unlock'])->middleware('throttle:5,1');
+            Route::post('/lock', [$controller, 'lock']);
+            Route::post('/terms', [$controller, 'term']);
+            Route::post('/articles', [$controller, 'article']);
+            Route::put('/articles/{id}', [$controller, 'article']);
+            Route::post('/generate', [$controller, 'generate']);
+            Route::post('/quick-generate', [$controller, 'quickGenerate']);
+            Route::post('/save-generate', [$controller, 'saveGenerate']);
+            Route::post('/article-print-jobs', [$controller, 'articlePrintJob']);
+            Route::put('/variants/{id}', [$controller, 'variant']);
+            Route::post('/print-jobs', [$controller, 'printJob']);
+            Route::get('/print-jobs/{id}', [$controller, 'history']);
+        });
         Route::get("/auth/me", [AuthController::class, "me"]);
         Route::post("/auth/logout", [AuthController::class, "logout"]);
         Route::post('/admin/database-backup', [\App\Http\Controllers\Api\DatabaseBackupController::class, 'download'])->middleware(['permission:admin.manage', 'throttle:3,1']);

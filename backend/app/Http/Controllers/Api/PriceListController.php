@@ -197,6 +197,7 @@ final class PriceListController extends Controller
                     $stats["articles_created"]++;
                 } else {
                     $articleId = $article->id;
+                    DB::table('articles')->where('id', $articleId)->lockForUpdate()->first();
                     DB::table("articles")
                         ->where("id", $articleId)
                         ->update([
@@ -254,6 +255,8 @@ final class PriceListController extends Controller
                             "updated_at" => now(),
                         ];
                         if ($item) {
+                            if (Schema::hasColumn('article_set_items', 'price_available')) $values['price_available'] = true;
+                            \App\Services\Inventory\BarcodeCatalogueService::protectSource($item->id, ['size_label' => $itemRow['size'], 'colours' => $itemRow['colours']]);
                             DB::table("article_set_items")->where("id", $item->id)->update($values);
                             $keptItemIds[] = $item->id;
                             $stats["items_updated"]++;
@@ -278,6 +281,7 @@ final class PriceListController extends Controller
                                 ->where("set_item_id", $staleItem->id)
                                 ->exists()
                         ) {
+                            \App\Services\Inventory\BarcodeCatalogueService::protectSource($staleItem->id, null);
                             DB::table("article_set_items")->where("id", $staleItem->id)->delete();
                         }
                     }
@@ -298,6 +302,9 @@ final class PriceListController extends Controller
                             ->where("id", $staleSet->id)
                             ->update(["status" => "inactive", "updated_at" => now()]);
                     } else {
+                        foreach (DB::table('article_set_items')->where('set_template_id', $staleSet->id)->get() as $source) {
+                            \App\Services\Inventory\BarcodeCatalogueService::protectSource($source->id, null);
+                        }
                         DB::table("article_set_templates")->where("id", $staleSet->id)->delete();
                     }
                 }
@@ -332,6 +339,9 @@ final class PriceListController extends Controller
                             ->where("id", $obsoleteSet->id)
                             ->update(["status" => "inactive", "updated_at" => now()]);
                     } else {
+                        foreach (DB::table('article_set_items')->where('set_template_id', $obsoleteSet->id)->get() as $source) {
+                            \App\Services\Inventory\BarcodeCatalogueService::protectSource($source->id, null);
+                        }
                         DB::table("article_set_templates")->where("id", $obsoleteSet->id)->delete();
                     }
                 }

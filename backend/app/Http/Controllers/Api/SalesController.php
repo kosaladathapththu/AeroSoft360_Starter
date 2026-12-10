@@ -334,6 +334,7 @@ class SalesController
             "category" => "required|max:80",
             "sets" => "required|array|min:1",
             "sets.*.name" => "required|max:100",
+            "sets.*.status" => "nullable|in:active,inactive",
             "sets.*.items" => "required|array|min:1",
             "sets.*.items.*.size_label" => "required|max:30",
             "sets.*.items.*.item_code" => "nullable|max:60",
@@ -396,6 +397,7 @@ class SalesController
             "sets" => "required|array|min:1",
             "sets.*.id" => "nullable|integer",
             "sets.*.name" => "required|max:100",
+            "sets.*.status" => "nullable|in:active,inactive",
             "sets.*.items" => "required|array|min:1",
             "sets.*.items.*.id" => "nullable|integer",
             "sets.*.items.*.size_label" => "required|max:30",
@@ -407,6 +409,15 @@ class SalesController
         ]);
         abort_if(strtoupper(trim($d["category"])) === "UNCATEGORIZED", 422, "Choose a real article category.");
         DB::transaction(function () use ($d, $id) {
+            $lockedArticle = DB::table('articles')->where('id', $id)->lockForUpdate()->first();
+            if (\Illuminate\Support\Facades\Schema::hasTable('article_variants')) {
+                abort_if($lockedArticle && $lockedArticle->code !== $d['code'] && DB::table('article_variants')->where('article_id', $id)->exists(), 422,
+                    'Article number has permanent barcode variants and cannot be changed.');
+                $replacementItems = collect($d['sets'])->flatMap(fn($set) => $set['items'])->filter(fn($item) => !empty($item['id']))->keyBy('id');
+                $existingItems = DB::table('article_set_items as i')->join('article_set_templates as t', 't.id', '=', 'i.set_template_id')
+                    ->where('t.article_id', $id)->select('i.id')->lockForUpdate()->get();
+                foreach ($existingItems as $existingItem) \App\Services\Inventory\BarcodeCatalogueService::protectSource($existingItem->id, $replacementItems->get($existingItem->id));
+            }
             abort_unless(
                 DB::table("articles")->where("id", $id)->exists(),
                 404,
@@ -439,7 +450,7 @@ class SalesController
                         ->where("id", $sid)
                         ->update([
                             "name" => $set["name"],
-                            "status" => "active",
+                            "status" => $set['status'] ?? 'active',
                             "updated_at" => now(),
                         ]);
                 } else {
@@ -467,6 +478,7 @@ class SalesController
                         "sort_order" => $i + 1,
                         "updated_at" => now(),
                     ];
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('article_set_items', 'price_available')) $values['price_available'] = true;
                     if (
                         $iid &&
                         DB::table("article_set_items")
@@ -602,6 +614,7 @@ class SalesController
                     $itemId = $item->id;
                     $setId = $item->set_template_id;
                 }
+                foreach (($line['order_mode'] === 'badge' ? $items : collect([$item])) as $pricedItem) \App\Services\Accounting\FixedRateService::assertPriced($pricedItem);
                 $fixedRate = $value / max(1, $pieces);
                 $fixedRates = ($line["order_mode"] === "badge" ? $items : collect([$item]))
                     ->pluck("unit_price", "id")
@@ -719,6 +732,7 @@ class SalesController
                     $itemId = $item->id;
                     $setId = $item->set_template_id;
                 }
+                foreach (($line['order_mode'] === 'badge' ? $items : collect([$item])) as $pricedItem) \App\Services\Accounting\FixedRateService::assertPriced($pricedItem);
                 $fixedRate = $value / max(1, $pieces);
                 $fixedRates = ($line["order_mode"] === "badge" ? $items : collect([$item]))
                     ->pluck("unit_price", "id")

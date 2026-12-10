@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "source": "User-supplied article 9346 product photographs, 2026-12-04",
+  "notes": "Black / Tan standardizes the photo caption Blake/Tan. No size, price or group inferred.",
+  "records": [
+    {"article_code":"9346","article_key":"9346","colour":"Brown","colour_key":"BROWN","value":"AC:9346:BRN"},
+    {"article_code":"9346","article_key":"9346","colour":"Black","colour_key":"BLACK","value":"AC:9346:BLK"},
+    {"article_code":"9346","article_key":"9346","colour":"Brown / Tan","colour_key":"BROWN/TAN","value":"AC:9346:BRN-TAN"},
+    {"article_code":"9346","article_key":"9346","colour":"Black / Tan","colour_key":"BLACK/TAN","value":"AC:9346:BLK-TAN"},
+    {"article_code":"9346","article_key":"9346","colour":"Beige / Tan","colour_key":"BEIGE/TAN","value":"AC:9346:BGE-TAN"},
+    {"article_code":"9346","article_key":"9346","colour":"Beige / Brown","colour_key":"BEIGE/BROWN","value":"AC:9346:BGE-BRN"}
+  ]
+}

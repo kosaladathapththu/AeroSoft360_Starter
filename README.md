@@ -1,5 +1,47 @@
 # AeroSoft360
 
+## Barcode Management
+
+The seventh 9346 colour, Beige/Black, has the separate immutable entry `AC:9346:BGE-BLK` in `backend/database/data/article-colour-barcode-register-9346-beige-black.json`. Its additive import migration is `2026_12_04_000003_add_9346_beige_black_barcode.php`; its single-label PDF is `output/pdf/AeroSoft-9346-Beige-Black-Barcode.pdf`. It is installed locally and preserves the six earlier colour codes. Include both this migration and its JSON file in the next hosting update.
+
+Article 9346 has six additional permanent colour-specific barcodes, separately registered in `backend/database/data/article-colour-barcode-register-9346.json`. The migration `2026_12_04_000002_create_permanent_article_colour_barcodes.php` imports Brown, Black, Brown/Tan, Black/Tan, Beige/Tan and Beige/Brown without changing any previous article or variant barcode. The user photo caption `Blake/Tan` is standardized to Black/Tan. No size, price or audience is inferred. The separate boxed PDF is `output/pdf/AeroSoft-9346-Colour-Barcodes.pdf`. The local ERP register is installed; production needs this migration and matching JSON in its next update. The generator requires selecting the registered colour for this article and returns the exact printed code, while scan details identify that colour.
+
+The 4 December 2026 article-label batch has an immutable register at `backend/database/data/article-barcode-register-2026-12-04.json`, containing 218 unique article numbers from ARTICLES.xlsx. The matching additive migration `2026_12_04_000001_create_permanent_article_barcodes.php` imports these identities into `article_barcodes` without changing existing variant barcodes or the article master. The PDF at `output/pdf/AeroSoft-Article-Barcodes.pdf` uses exactly these values. Re-generation of registered article numbers returns the saved article barcode, independent of colour, size, price or later group inputs. Labels contain only AeroSoft, the article number, an available group, and Code 128 bars. Four articles with absent or conflicting group information have a blank group. A future hosting update must include this migration AND its JSON register; never recreate the printed identities from a different algorithm or overwrite them. The local ERP has been updated; production has not received this new register yet.
+
+The `/barcode` client route is a standalone barcode generator with no ERP sidebar. Its main flow is **Type → Article → Colour → Size → optional Boys/Girls → Generate barcode**. Text fields offer searchable existing values and accept typed new ones. New articles and new size/colour combinations require checking **Add new values** before generation; new articles require a type and can include a name. All additions are saved transactionally to the original ERP master tables. The result provides print and PDF buttons; quantity and dimensions are under Print options. Product lookup is under Scan a barcode. Prices are absent from the form, scan responses, previews and printed/PDF labels, including requests from older clients. The ERP sidebar entry **Inventory > Barcode Management** opens this standalone screen.
+
+Use the existing ERP administrator account, then confirm that account's current password to unlock management for 20 minutes. There is no separate or hardcoded barcode password. Existing logged-in users with `workspace.view` can scan products, including size, colour, category and audience classification. Scan responses never expose prices or production costs. Anonymous/public phone lookup is not enabled.
+
+All records stay in the existing ERP database. The simplified flow reads the original articles and per-size colour availability, and automatically registers only the exact selected catalogue size and colour when generating. It never creates an article-wide size/colour Cartesian product or overwrites existing catalogue text. Optional boys/girls is stored on the selected variant and does not overwrite the article's classification. The additive registry links original pricing rows to unique article/size/colour variants and unique immutable barcode values. Costs and prices remain in the original pricing records. A slash is part of a combined colour such as `BLACK/TAN`; commas and semicolons separate available colours. Missing colours and conflicting pack prices are blocked rather than guessed. Barcode-linked source rows cannot be deleted, resized or have their linked colours removed through existing editors/imports; price edits remain supported. Catalogue administration and bulk/history services remain in the backend, without adding controls to the simplified generator.
+
+### Setup and release checks
+
+No production database migration is performed by the application or at request time. Before release, inspect the deployed schema and any existing barcode data, back up the database, and verify pending migrations. Do not run the entire historical migration queue blindly: an older migration changes stock quantities. Apply this new migration specifically to a reviewed existing installation:
+
+```powershell
+cd backend
+php artisan migrate --path=database/migrations/2026_12_03_000001_create_barcode_management.php
+php artisan migrate --path=database/migrations/2026_12_03_000002_add_barcode_variant_audience.php
+php artisan migrate --path=database/migrations/2026_12_03_000003_add_barcode_optional_prices.php
+```
+
+The migrations create the normalized size/colour/variant/barcode and print-history tables, optional article/variant audience fields and an explicit availability flag for master selling prices. A historical nullable label-price field is retained for migration compatibility but is no longer used or exposed. Existing prices, stock and barcode values are preserved. New source rows inherit an unambiguous existing price for that size or are marked unpriced. Unpriced rows cannot be sold through POS or order pricing until their master price is configured. The first migration's `down()` intentionally refuses to delete permanent barcode records; application rollback retains the additive schema. Existing external barcode data must be reconciled before generating new values.
+
+```powershell
+php backend/tests/inspect_barcode_catalogue.php
+php backend/tests/verify_barcodes.php
+cd frontend
+npm ci
+npm test
+npm run build
+```
+
+The inspection script is read-only and refuses remote hosts or non-local ERP configurations. The barcode integration tests use only in-memory SQLite and cover real API authentication/permissions, password confirmation, invalid combinations, permanent identities, uniqueness, source protection, atomic rollback, optional prices and print history. Frontend tests independently decode rendered Code 128 bars with ZXing. Also verify migration/locking behavior on MySQL/MariaDB and scan a physical print before production rollout.
+
+Label dimensions are configurable; no printer model is required. The simplified generator defaults to 80 × 35 mm, with selling price omitted. Wider labels may be required for long barcode values: the renderer rejects labels that would squeeze barcode bars or quiet zones. Use the printer's actual-size setting. Keyboard scanners and manual lookup are supported. The backend records prepared print/PDF requests and immutable label snapshots, not confirmation of physical printing. Output jobs are limited to 2,000 labels.
+
+Development verification on 3 December 2026: local MySQL connectivity was restored and only the barcode migration was applied after saving a catalogue snapshot under `.runtime/`. The 216 articles and 1,225 size/pricing rows were preserved. Read-only analysis found 3,735 catalogue combinations, 21 distinct sizes, 58 colour spellings, 65 combinations with conflicting prices/costs, and 21 articles without size rows. No barcodes were issued and no master values were automatically corrected. Catalogue reconciliation, MySQL concurrency checks, physical printer testing and production deployment remain outstanding.
+
 AeroSoft360 is being rebuilt as a database-backed finance, manufacturing and management ERP for Supun AeroSoft (Pvt) Ltd.
 
 The current milestone implements the first controlled transaction flow:

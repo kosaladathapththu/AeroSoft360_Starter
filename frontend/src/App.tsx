@@ -93,6 +93,8 @@ import "./customer-po-entry.css";
 import "./system-colours.css";
 
 const PublicSite = lazy(() => import("./PublicSite"));
+const BarcodePage = lazy(() => import("./SimpleBarcodePage"));
+const BarcodeSignIn = lazy(() => import("./PublicSite").then(module => ({ default: module.SignInPage })));
 const API =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.PROD ? "/api/v1" : `${window.location.protocol}//${window.location.hostname}:8000/api/v1`);
@@ -196,7 +198,7 @@ export default function App() {
   const [data, setData] = useState<Workspace>(empty),
     [profile, setProfile] = useState<Profile | null>(null),
     [authReady, setAuthReady] = useState(false),
-    [page, setPage] = useState("Dashboard"),
+    [page, setPage] = useState(window.location.pathname.replace(/\/$/, "") === "/barcode" ? "Barcode Management" : "Dashboard"),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [modal, setModal] = useState(""),
@@ -207,6 +209,11 @@ export default function App() {
     [search, setSearch] = useState(""),
     [searchOpen, setSearchOpen] = useState(false);
   const [requestedReport, setRequestedReport] = useState("");
+  useEffect(() => {
+    const pop = () => setPage(window.location.pathname.replace(/\/$/, "") === "/barcode" ? "Barcode Management" : "Dashboard");
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
   const [reportSearchVersion, setReportSearchVersion] = useState(0);
   const [workflowContext, setWorkflowContext] = useState<WorkflowContext>({});
   useEffect(() => {
@@ -336,6 +343,7 @@ export default function App() {
         ["Inventory Operations", Warehouse],
         ["Stock Ledgers", FileText],
         ["Serials & Warranty", ShieldCheck],
+        ["Barcode Management", PackagePlus],
       ],
     },
     {
@@ -363,6 +371,8 @@ export default function App() {
     },
   ] as const;
   const goToPage = (name: string, context?: WorkflowContext) => {
+    if (name === "Barcode Management" && window.location.pathname !== "/barcode") window.history.pushState(null, "", "/barcode");
+    else if (name !== "Barcode Management" && window.location.pathname.replace(/\/$/, "") === "/barcode") window.history.pushState(null, "", "/");
     setWorkflowContext({ ...context, version: Date.now() });
     setRequestedReport("");
     setPage(name);
@@ -452,6 +462,7 @@ export default function App() {
       setData(empty);
     }
   };
+  const LoginPage = page === "Barcode Management" ? BarcodeSignIn : PublicSite;
   if (!authReady)
     return (
       <div className="login-page">
@@ -460,7 +471,7 @@ export default function App() {
     );
   if (!profile)
     return (
-      <Suspense fallback={<div className="login-page" role="status" aria-label="Loading AeroSoft360"><Loader2 className="login-spinner" /></div>}><PublicSite api={API}
+      <Suspense fallback={<div className="login-page" role="status" aria-label="Loading AeroSoft360"><Loader2 className="login-spinner" /></div>}><LoginPage api={API}
         onLogin={(result) => {
           localStorage.setItem("aerosoft_token", result.token);
           setProfile({ user: result.user, permissions: result.permissions });
@@ -468,6 +479,11 @@ export default function App() {
         }}
       /></Suspense>
     );
+  if (page === "Barcode Management") return (
+    <Suspense fallback={<p role="status">Loading barcode generator…</p>}>
+      <BarcodePage api={API} token={token() || ""} permissions={profile.permissions} onLogout={logout} />
+    </Suspense>
+  );
   return (
     <div className="shell">
       {menu && <button className="scrim" onClick={() => setMenu(false)} />}

@@ -9,6 +9,7 @@ if (-not (Test-Path -LiteralPath $PhpPath)) {
 }
 # Explicitly reviewed fixtures. Each uses its own SQLite memory connection.
 $fixtures = @(
+    'verify_barcodes.php', 'verify_inventory_counts.php',
     'verify_chart_and_cash_flow.php', 'verify_collection_payment.php',
     'verify_connected_workflows.php', 'verify_customer_openings.php',
     'verify_customer_po_export.php', 'verify_customer_profile.php',
@@ -47,4 +48,4 @@ if ($LASTEXITCODE -ne 0) { $failures += 'frontend tests' }
 & npm.cmd --prefix frontend run build
 if ($LASTEXITCODE -ne 0) { $failures += 'frontend production build' }
 if ($failures.Count) { throw ('Release verification failed: ' + ($failures -join ', ')) }
-Write-Output 'PASS: 20 isolated backend suites, 9 frontend suites and production build.'
+Write-Output ('PASS: ' + $fixtures.Count + ' isolated backend suites, frontend test runner and production build.')

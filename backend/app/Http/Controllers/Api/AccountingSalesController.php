@@ -428,6 +428,10 @@ final class AccountingSalesController extends Controller
 
     public function deleteArticle(int $id): JsonResponse
     {
+        if (Schema::hasTable('article_variants')) {
+            abort_if(DB::table('article_variants')->where('article_id', $id)->exists(), 422,
+                'Article has permanent barcode variants. Set it inactive instead.');
+        }
         abort_if(
             DB::table("customer_po_lines")->where("article_id", $id)->exists() ||
                 DB::table("sales_order_size_lines")->where("article_id", $id)->exists(),

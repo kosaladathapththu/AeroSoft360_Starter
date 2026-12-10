@@ -82,6 +82,7 @@ final class PointOfSaleController
                     ->select("i.*", "s.article_id")
                     ->first();
                 abort_unless($item, 422, "An item is no longer available.");
+                \App\Services\Accounting\FixedRateService::assertPriced($item);
                 $subtotal += round((float) $item->unit_price * $input["quantity"], 2);
                 $lines[] = [
                     "article_id" => $item->article_id,
