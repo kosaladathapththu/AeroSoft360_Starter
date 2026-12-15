@@ -211,6 +211,14 @@ export default function App() {
     [searchOpen, setSearchOpen] = useState(false);
   const [requestedReport, setRequestedReport] = useState("");
   useEffect(() => {
+    if (!menu) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', escape);
+    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', escape); };
+  }, [menu]);
+  useEffect(() => {
     const pop = () => setPage(window.location.pathname.replace(/\/$/, "") === "/barcode" ? "Barcode Management" : "Dashboard");
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
@@ -488,14 +496,14 @@ export default function App() {
   );
   return (
     <div className="shell">
-      {menu && <button className="scrim" onClick={() => setMenu(false)} />}
+      {menu && <button className="scrim" aria-label="Close navigation" onClick={() => setMenu(false)} />}
       <aside className={menu ? "open" : ""}>
         <div className="brand workspace-brand">
           <div>
             <b>AeroSoft360</b>
             <span>Finance & Manufacturing ERP</span>
           </div>
-          <button className="mobile-close" onClick={() => setMenu(false)}>
+          <button className="mobile-close" aria-label="Close navigation" onClick={() => setMenu(false)}>
             <X />
           </button>
         </div>
@@ -557,7 +565,7 @@ export default function App() {
       <main>
         <header>
           <img className="topbar-brand-logo" src="/brands/ymac-smart.png" alt="Y-mac Smart" />
-          <button className="menu" onClick={() => setMenu(true)}>
+          <button className="menu" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(true)}>
             <Menu />
           </button>
           <div>

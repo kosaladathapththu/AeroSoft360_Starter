@@ -3,6 +3,14 @@
 Target: https://erp.supuncompanies.com
 Account: /home/camymarket
 
+## 15 December 2026: mobile layout and phone barcode scanning
+
+Shared mobile layouts now cover navigation, record search, form controls, tables, dialogs and POS. Inventory > Update Stock by Barcode and Sales > Point of Sale include Scan with phone camera. Open https://erp.supuncompanies.com on the phone and allow camera access; no phone pairing or separate scanner application is needed. This uses the ERP on the phone, rather than forwarding scans to a desktop browser. Camera scanning stops after one result and never changes stock by itself. Inventory additions use the shared article quantity; completed sales reduce stock through the existing invoice posting.
+
+Upload the built public files and matching private backend application files together. Retain the live .env, database and runtime storage. This mobile/camera change requires no new migration. The earlier barcode registers and inventory tables must already be installed before barcode workflows can work; inspect missing prerequisites separately rather than running the historical migration queue. Keep camera access allowed for the same origin if a Permissions-Policy header is configured (camera=(self)); microphone access is not needed.
+
+After upload and cache clearing, refresh the phone browser. Check the menu and search, a customer form, an inventory table, barcode receiving and POS. Scan an existing Code 128 label with the rear camera, verify the identified article, and enter pieces before saving. Test physical camera scanning on Android Chrome and iPhone Safari before operational use. No live deployment or physical phone verification is implied by preparing this package.
+
 This ZIP updates the application files. Creating it does not deploy anything.
 
 21 November update: Customer PO article entry uses compact controls and summary

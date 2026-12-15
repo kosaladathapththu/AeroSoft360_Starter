@@ -1,4 +1,5 @@
 import { stockAvailability } from "./stock-availability";
+import CameraBarcodeScanner from './CameraBarcodeScanner';
 import { displayCode } from "./representative-reference";
 import FilteredRecords from "./FilteredRecords";
 import { matchesSearch } from "./search";
@@ -83,19 +84,20 @@ export default function PointOfSalePage({
     setError(''); setKey(crypto.randomUUID());
     setCart(old => old.some(l => l.cart_key === item.cart_key) ? old.map(l => l.cart_key === item.cart_key ? { ...l, quantity: l.quantity + 1 } : l) : [...old, { ...item, quantity: 1 }]);
     setScanChoices([]); setBarcode(''); setScanMessage(`Added ${item.code}, size ${item.size_label}${item.colour ? ', ' + item.colour : ''}.`);
-    scanner.current?.focus();
+    if (!matchMedia('(pointer: coarse)').matches) scanner.current?.focus();
   }
-  async function scanBarcode(e: FormEvent) {
-    e.preventDefault();
-    if (scanning.current || busy || !barcode.trim()) return;
+  async function lookupBarcode(value: string) {
+    if (scanning.current || busy || !value.trim()) return;
+    setBarcode(value);
     scanning.current = true; setScanBusy(true); setError(''); setScanChoices([]); setScanMessage('');
     try {
-      const found = await financeRequest(api, token, `point-of-sale/barcode?value=${encodeURIComponent(barcode.trim())}`);
+      const found = await financeRequest(api, token, `point-of-sale/barcode?value=${encodeURIComponent(value.trim())}`);
       if (found.items.length === 1) addItem(found.items[0]);
       else { setScanChoices(found.items); setScanMessage(`Article ${found.product.article_number}: choose the size and colour being sold.`); }
     } catch (e) { setError((e as Error).message); }
     finally { scanning.current = false; setScanBusy(false); }
   }
+  function scanBarcode(e: FormEvent) { e.preventDefault(); void lookupBarcode(barcode); }
   return (
     <div className="pos-page">
       <div className="heading pos-heading">
@@ -148,12 +150,13 @@ export default function PointOfSalePage({
         <div className="workflow-pos-grid pos-layout">
           <section className="pos-catalog">
             <form onSubmit={scanBarcode} style={{ marginBottom: 20 }}>
-              <label>Scan barcode<input ref={scanner} autoFocus autoComplete="off" value={barcode} disabled={busy || scanBusy} onChange={e => { setBarcode(e.target.value); setScanChoices([]); setScanMessage(''); }} placeholder="Scan a printed label, then Enter" maxLength={160} /></label>
+              <label>Scan barcode<input ref={scanner} autoComplete="off" value={barcode} disabled={busy || scanBusy} onChange={e => { setBarcode(e.target.value); setScanChoices([]); setScanMessage(''); }} placeholder="Scan label or enter article number" maxLength={160} /></label>
               <button type="submit" disabled={busy || scanBusy || !barcode.trim()}>{scanBusy ? 'Finding product…' : 'Scan / find product'}</button>
               <p>Each scan adds one piece to the basket. Change Pieces for larger quantities. Stock reduces when you complete the sale.</p>
               {scanMessage && <p role="status">{scanMessage}</p>}
               {scanChoices.length > 0 && <div>{scanChoices.map(item => <button type="button" key={item.cart_key} disabled={busy || scanBusy} onClick={() => addItem(item)}>{item.code} · Size {item.size_label} · {item.colour || 'No colour'} · {money(item.unit_price)} · {stockAvailability(data.stock, item.article_id, item.size_label, item.colour)} pcs</button>)}</div>}
             </form>
+            <CameraBarcodeScanner disabled={busy || scanBusy} onScan={value => { void lookupBarcode(value); }} />
             <div className="pos-section-heading">
               <div>
                 <span className="pos-step">01 / SELECT ARTICLES</span>

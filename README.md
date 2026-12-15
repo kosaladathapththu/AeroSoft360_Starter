@@ -1,5 +1,9 @@
 # AeroSoft360
 
+## Mobile and phone camera
+
+Use the hosted HTTPS ERP on the phone. The shared layout adapts navigation, search, forms, dialogs, tables and checkout to phone/tablet widths. Wide tables scroll horizontally within their cards. Inventory > Update Stock by Barcode and Sales > Point of Sale have **Scan with phone camera**, with rear-camera preference and permission/error guidance. The camera stops after one decoded barcode, when cancelled, or when the page is hidden. A scan only identifies an article or adds a POS basket item; stock updates still require saving or completing the sale. Desktop keyboard scanners remain supported. Phone camera access requires HTTPS and browser permission; the computer's 127.0.0.1 address is not a phone-accessible website.
+
 ## Receive inventory by barcode
 
 For sales, open **Sales > Point of Sale** and focus **Scan barcode**. Each scan adds one piece to the basket; article-only labels offer matching catalogue sizes and colours. Change **Pieces** for a larger sale, select the customer, salesperson and payment account, and complete checkout. The existing invoice posting deducts inventory once, preserving the selected colour. Insufficient stock rejects the checkout. Scanner lookup alone never deducts stock. Verify with `php -d extension=pdo_sqlite backend/tests/verify_pos_barcode.php` (in-memory SQLite only).

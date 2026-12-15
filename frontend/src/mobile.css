@@ -1,0 +1,72 @@
+/* Shared phone and tablet layout, loaded after the module styles. */
+.camera-scanner { margin: 12px 0 20px; }
+.camera-scanner > button { min-height: 46px; }
+.camera-scanner-preview { margin-top: 12px; border: 1px solid #ccdcd8; border-radius: 12px; padding: 12px; background: #fff; }
+.camera-scanner-preview[hidden] { display: none; }
+.camera-scanner-preview video { display: block; width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; background: #102230; }
+.camera-scanner-preview p { font-size: 14px; margin-bottom: 0; }
+.camera-scanner-error { color: #b42318; font-size: 14px; }
+.barcode-stock-page .panel { background: white; border: 1px solid #dce4e8; border-radius: 14px; }
+.barcode-stock-page label { display: grid; gap: 8px; margin: 14px 0; }
+.barcode-stock-page input { width: 100%; padding: 12px; border: 1px solid #a8bdc5; border-radius: 8px; min-height: 46px; }
+.barcode-stock-page button { min-height: 46px; padding: 10px 16px; border-radius: 8px; }
+
+@media screen and (max-width: 1024px) {
+  .shell > aside { position: fixed; inset: 0 auto 0 0; width: min(310px, 88vw); height: 100dvh; z-index: 40; transform: translateX(-100%); transition: transform .2s; }
+  .shell > aside.open { transform: translateX(0); }
+  .shell > aside nav { flex: 1; min-height: 0; overscroll-behavior: contain; }
+  .shell > aside .user { flex-shrink: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .shell .scrim { display: block; position: fixed; inset: 0; z-index: 35; background: #06131f9f; border: 0; }
+  .shell .menu, .shell .mobile-close { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .shell .mobile-close { margin-left: auto; color: white; border: 0; background: transparent; }
+  .shell > main { width: 100%; }
+  .shell > main > header { height: auto; min-height: 68px; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+  .shell > main > header .menu { order: -1; margin: 0; }
+  .shell > main > header > div:first-of-type { flex: 1; min-width: 0; }
+  .shell > main > header > div:first-of-type b { display: block; overflow-wrap: anywhere; font-size: 15px; }
+  .shell > main > header .workspace-search { display: flex; order: 10; flex: 1 0 100%; width: 100%; max-width: none; margin: 0; min-width: 0; }
+  .shell > main > header .workspace-search input { width: 100%; min-width: 0; }
+  .workspace-search-results { left: 0; right: 0; width: auto; max-height: 50dvh; overflow: auto; }
+  .shell .content { padding: 20px 16px max(24px, env(safe-area-inset-bottom)); min-width: 0; }
+  .heading { flex-wrap: wrap; gap: 12px; }
+  .heading p { max-width: none; }
+}
+
+@media screen and (max-width: 640px) {
+  html, body, #root { width: 100%; min-width: 0; }
+  body { overflow-wrap: break-word; }
+  .shell { min-height: 100dvh; }
+  .shell > main > header .topbar-brand-logo { width: 64px; height: 32px; margin: 0; }
+  .shell .content { padding: 16px 12px 28px; }
+  .shell .heading h1 { font-size: 24px; line-height: 1.25; }
+  .shell .heading p { font-size: 14px; }
+  .shell :is(input:not([type=checkbox]):not([type=radio]), select, textarea), .modal :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { min-height: 44px; font-size: 16px; max-width: 100%; }
+  .shell button, .modal button { min-height: 44px; touch-action: manipulation; }
+  .shell input:is([type=checkbox], [type=radio]) { min-width: 20px; min-height: 20px; }
+  .shell :is(.form-grid, .form-row, .workflow-form-grid, .inventory-filters, .inventory-summary-grid, .report-filters) { grid-template-columns: minmax(0, 1fr); }
+  .shell :is(.form-grid, .form-row, .workflow-form-grid) > * { min-width: 0; grid-column: auto; }
+  .shell :is(.kpis, .stats-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .shell :is(.actions, .toolbar, .table-toolbar, .workflow-links, .pagination, .report-actions) { flex-wrap: wrap; gap: 8px; }
+  .shell :is(.table-wrap, .table-scroll, .table-card, .inventory-table-card, .report-table-wrap) { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .shell .table-wrap table { width: max-content; min-width: 100%; }
+  .shell :is(th, td) { padding: 10px; }
+  .shell :is(.panel, .card, .workflow-card) { min-width: 0; max-width: 100%; }
+  .backdrop, .overlay, .modal-overlay, .popup-overlay { padding: 8px; align-items: center; }
+  .modal.modal { --popup-space: 14px; }
+  .modal .form-row, .modal .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .modal .form-row > *, .modal .form-grid > * { grid-column: auto; min-width: 0; }
+  .modal:not(.record-workspace-page .modal), .popup:not(.record-workspace-page .popup) { width: calc(100vw - 16px); min-width: 0; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto; }
+  :is(.popup-header, .popup-body, .popup-footer, .modal-header, .modal-body, .modal-footer) { padding: 14px; }
+  .record-workspace-page .modal, .inventory-record-page .modal { width: 100%; min-width: 0; max-width: 100%; }
+  .pos-page .pos-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pos-page :is(.pos-catalog, .pos-checkout) { min-width: 0; padding: 14px; }
+  .pos-page .pos-product-grid { grid-template-columns: minmax(0, 1fr); }
+  .pos-page .pos-cart-line { flex-wrap: wrap; gap: 12px; }
+  .pos-page .pos-cart-controls { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .pos-page .pos-cart-controls input { width: 88px; }
+  .barcode-stock-page .panel { padding: 16px !important; }
+  .barcode-stock-page button, .camera-scanner > button { width: 100%; justify-content: center; }
+  .barcode-stock-page p { font-size: 14px; line-height: 1.6; }
+  .camera-scanner-preview video { max-height: 260px; }
+  .shell footer { flex-wrap: wrap; gap: 8px; padding: 16px 12px; font-size: 12px; }
+}

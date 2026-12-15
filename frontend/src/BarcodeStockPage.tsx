@@ -1,4 +1,5 @@
 import { FormEvent, useRef, useState } from 'react';
+import CameraBarcodeScanner from './CameraBarcodeScanner';
 
 type Result = { product: { article_number: string; name: string; colour: string; size: string }; balances: { key: string; label: string; quantity: number }[] };
 
@@ -20,17 +21,18 @@ export default function BarcodeStockPage({ api, token, canManage }: { api: strin
     if (!response.ok) throw new Error(Object.values(data.errors || {}).flat().join(' ') || data.message || 'Unable to update stock.');
     return data;
   }
-  async function scan(e: FormEvent) {
-    e.preventDefault();
-    if (pending.current || !value.trim()) return;
+  async function lookup(scanned: string) {
+    if (pending.current || !scanned.trim()) return;
+    setValue(scanned);
     pending.current = true; setBusy(true); setError(''); setMessage(''); setResult(null);
     try {
-      const data: Result = await request(`?value=${encodeURIComponent(value.trim())}`);
+      const data: Result = await request(`?value=${encodeURIComponent(scanned.trim())}`);
       setResult(data); setKey(data.balances.length === 1 ? data.balances[0].key : ''); setQuantity(''); setRequestId(crypto.randomUUID());
-      requestAnimationFrame(() => pieces.current?.focus());
+      if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => pieces.current?.focus());
     } catch (e) { setError((e as Error).message); }
     finally { pending.current = false; setBusy(false); }
   }
+  function scan(e: FormEvent) { e.preventDefault(); void lookup(value); }
   async function save(e: FormEvent) {
     e.preventDefault();
     if (pending.current || !result) return;
@@ -47,11 +49,12 @@ export default function BarcodeStockPage({ api, token, canManage }: { api: strin
   return <div className="barcode-stock-page" style={{ maxWidth: 760, margin: '0 auto' }}>
     <div className="heading"><div><h1>Update Stock by Barcode</h1><p>Scan a printed barcode, enter the pieces received, then add them to inventory.</p></div></div>
     <div className="panel" style={{ padding: 24 }}>
-      <p>Connect your USB or Bluetooth scanner in keyboard mode. Set its scan suffix to Enter. You can also type the barcode and press Enter.</p>
+      <p>Scan using your phone camera or a USB/Bluetooth reader, or enter an article number.</p>
       {!canManage ? <p role="alert">Stock management permission is required to use this option.</p> : <>
         {error && <p role="alert" style={{ color: '#b42318' }}>{error}</p>}
         {message && <p role="status" style={{ color: '#237347' }}>{message}</p>}
-        <form onSubmit={scan}><label>Scan barcode<input ref={scanner} autoFocus autoComplete="off" value={value} disabled={busy} onChange={e => { setValue(e.target.value); setResult(null); setMessage(''); setError(''); }} placeholder="Click here, then scan the label" required maxLength={160} /></label><button disabled={busy || !value.trim()} type="submit">{busy ? 'Please wait…' : 'Find product'}</button></form>
+        <form onSubmit={scan}><label>Scan barcode<input ref={scanner} autoComplete="off" value={value} disabled={busy} onChange={e => { setValue(e.target.value); setResult(null); setMessage(''); setError(''); }} placeholder="Scan label or enter article number" required maxLength={160} /></label><button disabled={busy || !value.trim()} type="submit">{busy ? 'Please wait…' : 'Find product'}</button></form>
+        <CameraBarcodeScanner disabled={busy} onScan={scanned => { void lookup(scanned); }} />
         {result && <form onSubmit={save} style={{ marginTop: 24 }}>
           <h2>Article {result.product.article_number}</h2><p>{result.product.name}{result.product.colour && ` · ${result.product.colour}`}{result.product.size && ` · Size ${result.product.size}`}</p>
           {balance && <p>Total article stock: <strong>{balance.quantity} pcs</strong></p>}
