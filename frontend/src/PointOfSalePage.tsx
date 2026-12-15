@@ -2,7 +2,7 @@ import { stockAvailability } from "./stock-availability";
 import { displayCode } from "./representative-reference";
 import FilteredRecords from "./FilteredRecords";
 import { matchesSearch } from "./search";
-import { useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   Plus,
   RefreshCw,
@@ -37,6 +37,12 @@ export default function PointOfSalePage({
   go: (page: string) => void;
 }) {
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const scanner = useRef<HTMLInputElement>(null);
+  const scanning = useRef(false);
+  const [barcode, setBarcode] = useState('');
+  const [scanBusy, setScanBusy] = useState(false);
+  const [scanChoices, setScanChoices] = useState<any[]>([]);
+  const [scanMessage, setScanMessage] = useState('');
   const [data, setData] = useState<any>(null),
     [error, setError] = useState(""),
     [cart, setCart] = useState<any[]>([]),
@@ -66,6 +72,30 @@ export default function PointOfSalePage({
     0,
   );
   const pieces = cart.reduce((sum, line) => sum + line.quantity, 0);
+  function addItem(item: any) {
+    const stocks = data.stock.filter((s: any) => Number(s.article_id) === Number(item.article_id));
+    const colourMode = stocks.some((s: any) => String(s.size_label).startsWith('__COLOUR__:'));
+    const shared = stocks.some((s: any) => s.size_label === '__ARTICLE_TOTAL__');
+    const reserved = cart.filter(l => Number(l.article_id) === Number(item.article_id) && (colourMode ? l.colour === item.colour : shared || l.size_label === item.size_label)).reduce((sum, l) => sum + l.quantity, 0);
+    const available = stockAvailability(data.stock, item.article_id, item.size_label, item.colour || '');
+    if (reserved + 1 > available) { setError('The basket already contains the available stock for this item.'); return; }
+    if (item.selling_price_available === false || Number(item.selling_price_available) === 0) { setError('Configure this item’s selling price before selling.'); return; }
+    setError(''); setKey(crypto.randomUUID());
+    setCart(old => old.some(l => l.cart_key === item.cart_key) ? old.map(l => l.cart_key === item.cart_key ? { ...l, quantity: l.quantity + 1 } : l) : [...old, { ...item, quantity: 1 }]);
+    setScanChoices([]); setBarcode(''); setScanMessage(`Added ${item.code}, size ${item.size_label}${item.colour ? ', ' + item.colour : ''}.`);
+    scanner.current?.focus();
+  }
+  async function scanBarcode(e: FormEvent) {
+    e.preventDefault();
+    if (scanning.current || busy || !barcode.trim()) return;
+    scanning.current = true; setScanBusy(true); setError(''); setScanChoices([]); setScanMessage('');
+    try {
+      const found = await financeRequest(api, token, `point-of-sale/barcode?value=${encodeURIComponent(barcode.trim())}`);
+      if (found.items.length === 1) addItem(found.items[0]);
+      else { setScanChoices(found.items); setScanMessage(`Article ${found.product.article_number}: choose the size and colour being sold.`); }
+    } catch (e) { setError((e as Error).message); }
+    finally { scanning.current = false; setScanBusy(false); }
+  }
   return (
     <div className="pos-page">
       <div className="heading pos-heading">
@@ -117,6 +147,13 @@ export default function PointOfSalePage({
       ) : (
         <div className="workflow-pos-grid pos-layout">
           <section className="pos-catalog">
+            <form onSubmit={scanBarcode} style={{ marginBottom: 20 }}>
+              <label>Scan barcode<input ref={scanner} autoFocus autoComplete="off" value={barcode} disabled={busy || scanBusy} onChange={e => { setBarcode(e.target.value); setScanChoices([]); setScanMessage(''); }} placeholder="Scan a printed label, then Enter" maxLength={160} /></label>
+              <button type="submit" disabled={busy || scanBusy || !barcode.trim()}>{scanBusy ? 'Finding product…' : 'Scan / find product'}</button>
+              <p>Each scan adds one piece to the basket. Change Pieces for larger quantities. Stock reduces when you complete the sale.</p>
+              {scanMessage && <p role="status">{scanMessage}</p>}
+              {scanChoices.length > 0 && <div>{scanChoices.map(item => <button type="button" key={item.cart_key} disabled={busy || scanBusy} onClick={() => addItem(item)}>{item.code} · Size {item.size_label} · {item.colour || 'No colour'} · {money(item.unit_price)} · {stockAvailability(data.stock, item.article_id, item.size_label, item.colour)} pcs</button>)}</div>}
+            </form>
             <div className="pos-section-heading">
               <div>
                 <span className="pos-step">01 / SELECT ARTICLES</span>
@@ -154,20 +191,9 @@ export default function PointOfSalePage({
                     return (
                       <button
                         className="pos-product"
-                        key={item.id}
+                        key={item.cart_key}
                         disabled={busy || Number(stock?.quantity || 0) <= 0}
-                        onClick={() => {
-                          setKey(crypto.randomUUID());
-                          setCart((old) =>
-                            old.some((l) => l.id === item.id)
-                              ? old.map((l) =>
-                                  l.id === item.id
-                                    ? { ...l, quantity: l.quantity + 1 }
-                                    : l,
-                                )
-                              : [...old, { ...item, quantity: 1 }],
-                          );
-                        }}
+                        onClick={() => addItem(item)}
                       >
                         <span className="pos-product-top">
                           <span className="pos-article-code">{displayCode(item)}</span>
@@ -175,7 +201,7 @@ export default function PointOfSalePage({
                             Size {item.size_label}
                           </span>
                         </span>
-                        <span className="pos-product-name">{item.name}</span>
+                        <span className="pos-product-name">{item.name}{item.colour && ` · ${item.colour}`}</span>
                         <span
                           className={`pos-stock ${Number(stock?.quantity || 0) > 0 ? "" : "is-empty"}`}
                         >
@@ -232,6 +258,7 @@ export default function PointOfSalePage({
                       expected_total: total,
                       lines: cart.map((l) => ({
                         set_item_id: l.id,
+                        colour: l.colour,
                         quantity: l.quantity,
                       })),
                     },
@@ -261,12 +288,12 @@ export default function PointOfSalePage({
                   </div>
                 )}
                 {cart.map((line) => (
-                  <div className="pos-cart-line" key={line.id}>
+                  <div className="pos-cart-line" key={line.cart_key}>
                     <div className="pos-cart-title">
                       <b>
                         {displayCode(line)} <span>Size {line.size_label}</span>
                       </b>
-                      <span>{line.name}</span>
+                      <span>{line.name}{line.colour && ` · ${line.colour}`}</span>
                       <small>{money(line.unit_price)} / piece</small>
                     </div>
                     <div className="pos-cart-controls">
@@ -281,7 +308,7 @@ export default function PointOfSalePage({
                           onChange={(e) => {
                             setCart(
                               cart.map((l) =>
-                                l.id === line.id
+                                l.cart_key === line.cart_key
                                   ? { ...l, quantity: Number(e.target.value) }
                                   : l,
                               ),
@@ -298,7 +325,7 @@ export default function PointOfSalePage({
                         className="pos-remove"
                         aria-label={`Remove ${displayCode(line)} size ${line.size_label}`}
                         onClick={() => {
-                          setCart(cart.filter((l) => l.id !== line.id));
+                          setCart(cart.filter((l) => l.cart_key !== line.cart_key));
                           setKey(crypto.randomUUID());
                         }}
                       >

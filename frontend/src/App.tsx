@@ -11,6 +11,7 @@ import { orderPacks, packDescription } from "./order-packs";
 import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import DatabaseBackupPage from "./DatabaseBackupPage";
+import BarcodeStockPage from "./BarcodeStockPage";
 import { invoiceReference } from "./invoice-reference";
 import { representativeReference, displayCode, displayReferenceValue } from "./representative-reference";
 import UserPasswordModal from "./UserPasswordModal";
@@ -339,6 +340,7 @@ export default function App() {
         ["Inventory Overview", Warehouse],
         ["Raw Material Stock", Warehouse],
         ["Finished Goods Stock", PackagePlus],
+        ["Update Stock by Barcode", PackagePlus],
         ["Bulk Inventory Import", FileUp],
         ["Inventory Operations", Warehouse],
         ["Stock Ledgers", FileText],
@@ -670,7 +672,9 @@ export default function App() {
             />
           ) : (
             <>
-              {page === "Point of Sale" ? (
+              {page === "Update Stock by Barcode" ? (
+                <BarcodeStockPage api={API} token={token() || ""} canManage={profile.permissions.includes("stock.manage")} />
+              ) : page === "Point of Sale" ? (
                 <PointOfSalePage
                   api={API}
                   token={token() || ""}

@@ -170,6 +170,7 @@ Route::prefix("v1")->group(function (): void {
             \App\Http\Controllers\Api\SerialWarrantyController::class,
             "resolve",
         ])->middleware("permission:stock.manage");
+        Route::get('/point-of-sale/barcode', [\App\Http\Controllers\Api\PointOfSaleController::class, 'barcode'])->middleware('permission:accounting.manage');
         Route::get("/point-of-sale", [
             \App\Http\Controllers\Api\PointOfSaleController::class,
             "index",
@@ -346,6 +347,8 @@ Route::prefix("v1")->group(function (): void {
             "updateCommissionSettings",
         ])->middleware("permission:accounting.manage");
         Route::put('/articles/{id}/colour-stock', [\App\Http\Controllers\Api\ColourStockController::class, 'update'])->middleware('permission:stock.manage');
+        Route::get('/inventory/barcode', [\App\Http\Controllers\Api\BarcodeStockController::class, 'lookup'])->middleware('permission:stock.manage');
+        Route::post('/inventory/barcode', [\App\Http\Controllers\Api\BarcodeStockController::class, 'store'])->middleware('permission:stock.manage');
         Route::post("/finished-stock-adjustments", [
             AccountingSalesController::class,
             "adjustFinishedStock",

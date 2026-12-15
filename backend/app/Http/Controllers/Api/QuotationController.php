@@ -33,6 +33,7 @@ final class QuotationController
                 ->join("article_set_templates as s", "s.id", "=", "i.set_template_id")
                 ->join("articles as a", "a.id", "=", "s.article_id")
                 ->where("a.status", "active")
+                ->where('s.status', 'active')
                 ->select("i.*", "s.article_id", "a.code", "a.name")
                 ->orderBy("a.code")
                 ->orderBy("i.sort_order")

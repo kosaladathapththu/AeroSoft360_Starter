@@ -144,6 +144,12 @@ final class FinishedGoodsInventoryService
         }
     }
 
+    public function receiveBarcode(int $articleId, string $balanceKey, int $quantity, string $eventKey): void
+    {
+        $colour = str_starts_with($balanceKey, '__COLOUR__:') ? substr($balanceKey, 11) : '';
+        $this->move($articleId, $balanceKey, $quantity, 'barcode_receipt', 'barcode_receipt', 0, $eventKey, date('Y-m-d'), false, $colour);
+    }
+
     private function move(
         int $articleId,
         string $size,

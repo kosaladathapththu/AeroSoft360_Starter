@@ -1,0 +1,55 @@
+<?php
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+config(['database.default'=>'sqlite','database.connections.sqlite'=>['driver'=>'sqlite','database'=>':memory:','prefix'=>''], 'cache.default'=>'array']);
+$completed = false;
+register_shutdown_function(function () use (&$completed) { if (!$completed) exit(1); });
+use Illuminate\Support\Facades\{DB, Schema};
+use Illuminate\Http\Request;
+use App\Http\Controllers\Api\BarcodeStockController;
+Schema::create('articles', function($t) { $t->id(); $t->string('code'); $t->string('name'); $t->string('category'); $t->string('status'); });
+Schema::create('article_barcodes', function($t) { $t->id(); $t->string('article_code'); $t->string('value'); $t->string('audience')->nullable(); });
+Schema::create('article_colour_barcodes', function($t) { $t->id(); $t->string('article_code'); $t->string('value'); $t->string('colour'); });
+Schema::create('finished_goods_stock', function($t) { $t->id(); $t->integer('article_id'); $t->string('size_label'); $t->decimal('quantity',18,4); $t->timestamps(); $t->unique(['article_id','size_label']); });
+Schema::create('finished_goods_movements', function($t) { $t->id(); $t->integer('article_id'); $t->string('size_label'); $t->decimal('quantity',18,4); $t->string('movement_type'); $t->string('source_type'); $t->integer('source_id'); $t->string('event_key')->unique(); $t->date('occurred_at'); $t->timestamps(); });
+Schema::create('audit_logs', function($t) { $t->id(); $t->string('event'); $t->string('entity_type'); $t->integer('entity_id'); $t->text('payload'); $t->timestamp('created_at'); });
+DB::table('articles')->insert(['id'=>1,'code'=>'9346','name'=>'Fixture','category'=>'Shoes','status'=>'active']);
+DB::table('article_barcodes')->insert(['article_code'=>'9346','value'=>'A:9346']);
+DB::table('article_colour_barcodes')->insert(['article_code'=>'9346','value'=>'AC:9346:BGE-BLK','colour'=>'BEIGE/BLACK']);
+DB::table('finished_goods_stock')->insert(['article_id'=>1,'size_label'=>'__COLOUR__:BEIGE/BLACK','quantity'=>10]);
+function req(array $data): Request { $r=Request::create('/api/v1/inventory/barcode','POST',$data); $r->attributes->set('auth_user',(object)['id'=>1]); return $r; }
+function verify($ok,$message) { if (!$ok) throw new RuntimeException($message); echo "PASS: $message\n"; }
+function reject(callable $fn,$message) { try { $fn(); } catch (Illuminate\Validation\ValidationException | Symfony\Component\HttpKernel\Exception\HttpException $e) { verify(true,$message); return; } throw new RuntimeException($message); }
+$c = new BarcodeStockController();
+verify(count($c->lookup(req(['value'=>'9346']))->getData(true)['balances'])===1,'Existing article number returns one article total');
+$lookup=$c->lookup(req(['value'=>'AC:9346:BGE-BLK']))->getData(true);
+verify($lookup['balances'][0]['quantity']===10.0 || $lookup['balances'][0]['quantity']===10,'Printed colour barcode resolves existing colour inventory');
+$d=['value'=>'AC:9346:BGE-BLK','balance_key'=>'__ARTICLE_TOTAL__','quantity'=>7,'request_id'=>'a2e65f38-a514-4506-a53e-4165680a0b70'];
+$c->store(req($d)); $movementCount=DB::table('finished_goods_movements')->count(); $c->store(req($d));
+verify((float)DB::table('finished_goods_stock')->where('size_label','__ARTICLE_TOTAL__')->value('quantity')===17.0,'Adds pieces once even when save is retried');
+verify(DB::table('finished_goods_movements')->count()===$movementCount && DB::table('audit_logs')->count()===1,'Stock movement and audit are recorded once');
+reject(fn()=>$c->store(req(array_merge($d,['quantity'=>8]))),'Conflicting reuse of save reference rejected');
+reject(fn()=>$c->store(req(array_merge($d,['quantity'=>0]))),'Zero pieces rejected');
+reject(fn()=>$c->store(req(array_merge($d,['quantity'=>1.5]))),'Fractional pieces rejected');
+reject(fn()=>$c->store(req(array_merge($d,['balance_key'=>'__COLOUR__:BROWN']))),'Changing scanned colour rejected');
+verify(count($c->lookup(req(['value'=>'A:9346']))->getData(true)['balances'])===1,'Article-only barcode offers one total without colour selection');
+DB::table('article_barcodes')->insert(['article_code'=>'MISSING','value'=>'A:MISSING']);
+reject(fn()=>$c->lookup(req(['value'=>'A:MISSING'])),'Printed identity without inventory master rejected');
+DB::table('finished_goods_stock')->delete();
+$total=array_merge($d,['value'=>'A:9346','balance_key'=>'__ARTICLE_TOTAL__','quantity'=>3,'request_id'=>'b2e65f38-a514-4506-a53e-4165680a0b70']);
+$c->store(req($total));
+verify((float)DB::table('finished_goods_stock')->value('quantity')===3.0,'Article-only barcode initializes a shared article balance');
+Schema::create('article_set_templates', function($t) { $t->id(); $t->integer('article_id'); $t->string('status'); });
+Schema::create('article_set_items', function($t) { $t->id(); $t->integer('set_template_id'); $t->string('size_label'); });
+DB::table('article_set_templates')->insert(['id'=>1,'article_id'=>1,'status'=>'active']);
+DB::table('article_set_items')->insert(['set_template_id'=>1,'size_label'=>'40']);
+DB::table('finished_goods_stock')->update(['size_label'=>'40']);
+verify($c->lookup(req(['value'=>'A:9346']))->getData(true)['balances'][0]['key']==='__ARTICLE_TOTAL__','Size inventory is displayed as one article total');
+$sizeAddition=array_merge($total,['request_id'=>'c2e65f38-a514-4506-a53e-4165680a0b70','quantity'=>5]);
+$c->store(req($sizeAddition));
+verify((float)DB::table('finished_goods_stock')->sum('quantity')===8.0 && (float)DB::table('finished_goods_stock')->where('size_label','__ARTICLE_TOTAL__')->value('quantity')===8.0,'Consolidation preserves existing size stock and adds pieces to article total');
+DB::table('articles')->update(['status'=>'inactive']);
+reject(fn()=>$c->store(req($d)),'Inactive articles rejected');
+$completed = true;
+echo "Barcode inventory checks complete.\n";

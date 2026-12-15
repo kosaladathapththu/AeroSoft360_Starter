@@ -1,5 +1,15 @@
 # AeroSoft360
 
+## Receive inventory by barcode
+
+For sales, open **Sales > Point of Sale** and focus **Scan barcode**. Each scan adds one piece to the basket; article-only labels offer matching catalogue sizes and colours. Change **Pieces** for a larger sale, select the customer, salesperson and payment account, and complete checkout. The existing invoice posting deducts inventory once, preserving the selected colour. Insufficient stock rejects the checkout. Scanner lookup alone never deducts stock. Verify with `php -d extension=pdo_sqlite backend/tests/verify_pos_barcode.php` (in-memory SQLite only).
+
+Open **Inventory > Update Stock by Barcode** with a user who has `stock.manage`. Connect a USB or Bluetooth barcode reader in keyboard mode and configure Enter as its suffix. Click Scan barcode, scan an existing printed label or enter an existing article number, enter whole pieces, and click **Add pieces to stock**. Inventory is counted by article: the screen shows one total across sizes and colours, with no size selection. When saving, existing size/colour quantities are consolidated into the shared article balance with their sum preserved and movement history retained. The screen previews current and resulting quantities. A scan alone does not change stock; every saved addition creates a finished-goods stock movement and audit record. Retrying the same save cannot add the quantity twice.
+
+Existing permanent article, article/colour and variant barcodes identify the article without changing their values. All barcode stock additions update the shared article total. Printed articles without an ERP inventory master must first be added in Pricing List. No database migration is needed for this feature.
+
+Isolated verification: `php -d extension=pdo_sqlite backend/tests/verify_barcode_stock.php` (SQLite in memory only).
+
 ## Barcode Management
 
 The seventh 9346 colour, Beige/Black, has the separate immutable entry `AC:9346:BGE-BLK` in `backend/database/data/article-colour-barcode-register-9346-beige-black.json`. Its additive import migration is `2026_12_04_000003_add_9346_beige_black_barcode.php`; its single-label PDF is `output/pdf/AeroSoft-9346-Beige-Black-Barcode.pdf`. It is installed locally and preserves the six earlier colour codes. Include both this migration and its JSON file in the next hosting update.

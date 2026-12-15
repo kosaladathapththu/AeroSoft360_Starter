@@ -61,7 +61,7 @@ $tables = [
         "updated_at",
     ],
     "sales_representatives" => ["name"],
-    "article_set_templates" => ["article_id"],
+    "article_set_templates" => ["article_id", "status"],
     "article_set_items" => ["set_template_id", "size_label", "quantity", "unit_price"],
     "customer_pos" => [
         "number",
@@ -288,7 +288,7 @@ DB::table("sales_representatives")->insert([
     "status" => "active",
     "default_commission_rate" => 0,
 ]);
-DB::table("article_set_templates")->insert(["id" => 1, "article_id" => 1]);
+DB::table("article_set_templates")->insert(["id" => 1, "article_id" => 1, "status" => "active"]);
 DB::table("article_set_items")->insert([
     "id" => 1,
     "set_template_id" => 1,

@@ -18,7 +18,26 @@ final class PointOfSaleController
             ->filter(fn($a) => AccountPolicy::active($a) && AccountPolicy::cash($a))
             ->values();
         $data["stock"] = DB::table("finished_goods_stock")->get();
+        $data['items'] = collect($data['items'])->flatMap(function ($item) {
+            $colours = \App\Services\Inventory\BarcodeCatalogueService::colours($item['colours'] ?? '');
+            return collect($colours ?: [''])->map(fn($colour) => $item + ['colour' => $colour, 'cart_key' => $item['id'].':'.$colour]);
+        })->values();
         return response()->json($data);
+    }
+
+    public function barcode(Request $request)
+    {
+        $input = $request->validate(['value'=>'required|string|max:160']);
+        $details = (new \App\Services\Inventory\StockBarcodeLookup())->find($input['value']);
+        abort_unless($details['active'] && $details['article_status'] === 'active', 422, 'This barcode or article is inactive.');
+        $items = collect($this->index()->getData(true)['items'])->filter(function ($item) use ($details) {
+            $normal = fn($s) => \App\Services\Inventory\BarcodeCatalogueService::normalize($s);
+            return $normal($item['code']) === $normal($details['article_number'])
+                && (!$details['size'] || $normal($item['size_label']) === $normal($details['size']))
+                && (!$details['colour'] || $normal($item['colour']) === $normal($details['colour']));
+        })->values();
+        abort_unless($items->count(), 422, 'This barcode has no matching sale item. Configure its size, colour and selling price in Pricing List.');
+        return response()->json(['product' => $details, 'items' => $items]);
     }
 
     public function checkout(
@@ -44,7 +63,8 @@ final class PointOfSaleController
             "discount" => "required|numeric|gte:0",
             "expected_total" => "required|numeric|gt:0",
             "lines" => "required|array|min:1|max:200",
-            "lines.*.set_item_id" => "required|integer|distinct|exists:article_set_items,id",
+            "lines.*.set_item_id" => "required|integer|exists:article_set_items,id",
+            "lines.*.colour" => "nullable|string|max:80",
             "lines.*.quantity" => "required|integer|min:1",
         ]);
         return DB::transaction(function () use ($r, $d, $accounting, $sales, $posting) {
@@ -72,6 +92,7 @@ final class PointOfSaleController
                 "Choose an active cash/bank account.",
             );
             $lines = [];
+            $seen = [];
             $subtotal = 0;
             foreach ($d["lines"] as $input) {
                 $item = DB::table("article_set_items as i")
@@ -79,14 +100,24 @@ final class PointOfSaleController
                     ->join("articles as a", "a.id", "=", "s.article_id")
                     ->where("i.id", $input["set_item_id"])
                     ->where("a.status", "active")
+                    ->where('s.status', 'active')
                     ->select("i.*", "s.article_id")
                     ->first();
                 abort_unless($item, 422, "An item is no longer available.");
                 \App\Services\Accounting\FixedRateService::assertPriced($item);
+                $colours = \App\Services\Inventory\BarcodeCatalogueService::colours($item->colours ?? '');
+                $colour = \App\Services\Inventory\BarcodeCatalogueService::normalize($input['colour'] ?? '');
+                if ($colour === '' && count($colours) === 1) $colour = $colours[0];
+                abort_unless($colours ? in_array($colour, $colours, true) : $colour === '', 422, 'Choose a valid catalogue colour for each sale item.');
+                $lineKey = $item->id.':'.$colour;
+                abort_if(isset($seen[$lineKey]), 422, 'Combine repeated product and colour lines into one quantity.');
+                $seen[$lineKey] = true;
                 $subtotal += round((float) $item->unit_price * $input["quantity"], 2);
                 $lines[] = [
+                    "set_item_id" => $item->id,
                     "article_id" => $item->article_id,
                     "size_label" => $item->size_label,
+                    "colour" => $colour,
                     "quantity" => $input["quantity"],
                     "rate" => $item->unit_price,
                 ];
