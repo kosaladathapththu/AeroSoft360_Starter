@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
+const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+const output={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/BarcodeScanDetails.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:output,require});
+const master={value:'9346',article_number:'9346',name:'Sandal',size:'',colour:'',category:'SANDAL',stock_quantity:20,available_sizes:['40','41'],available_colours:['BLACK','BROWN'],available_variants:[{size:'40',colour:'BLACK'},{size:'41',colour:'BROWN'}],stock_balances:[{scope:'article',size:null,colour:null,quantity:20}],stock_note:'Separate size/colour quantities are not recorded.'};
+let html=renderToStaticMarkup(React.createElement(output.default,{product:master}));
+assert.match(html,/Master article overview/);assert.match(html,/20 pcs/);assert.match(html,/40, 41/);assert.match(html,/BLACK, BROWN/);assert.match(html,/Separate size\/colour quantities are not recorded/);
+assert.equal((html.match(/>20</g)||[]).length,1,'Article total appears once in balances, never as a fabricated per-variant count');
+html=renderToStaticMarkup(React.createElement(output.default,{product:{...master,value:'AS26V1',size:'40',colour:'BLACK'}}));
+assert.match(html,/Scanned piece/);assert.match(html,/barcode-matched-variant/);assert.doesNotMatch(html,/LKR|production cost|selling price/i);
+console.log('Master and piece barcode scan detail rendering checks passed.');

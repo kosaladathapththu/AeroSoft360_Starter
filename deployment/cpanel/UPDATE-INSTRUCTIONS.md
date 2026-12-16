@@ -3,6 +3,12 @@
 Target: https://erp.supuncompanies.com
 Account: /home/camymarket
 
+## Master and piece barcode details (16 December 2026)
+
+This release keeps and registers the earlier 218 master labels and seven 9346 colour labels alongside the 3,618 newer labels. The supplied-label status therefore shows **3,843**. After extracting into `/home/camymarket`, open `/barcode`, confirm the administrator password and click **Register all supplied barcodes** if needed. Existing saved identities are preserved; no stock is added by registration.
+
+The ERP scan field accepts bare article numbers such as `9346` and `2306`, earlier printed master values, old piece barcodes, new variant values and the ladies/gents labels. A master scan shows the article overview, recorded sizes/colours/groups, valid catalogue combinations and actual stock balances. A piece scan highlights its matching size/colour. Catalogue pack quantities are never presented as inventory. Article-total stock is shown once with an explanation that per-size/colour counts are not recorded. Size-only or colour-only stock rows show their actual scope. No prices or production costs appear in these details. Scan errors now appear beside the scan input.
+
 ## 16 December 2026: register supplied labels and show ERP scan details
 
 Extract this update into `/home/camymarket`, preserving `.env`, storage and the database. Then open `/barcode` or `/barcodes`, sign in as administrator and confirm the current administrator password. The page displays a registration count out of **3,618**. Click **Register all supplied barcodes** if setup is incomplete. This is an explicit administrator action applying ONLY the reviewed variant registry and gender-label setup/import; ordinary page loads, scans and generation never install tables. Existing saved values and stock quantities remain unchanged. Repeated registration is safe; mismatched existing identities are not overwritten.

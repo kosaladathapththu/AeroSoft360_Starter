@@ -155,6 +155,9 @@ DB::table('role_permissions')->insert([['role_id'=>1,'permission_id'=>1],['role_
 DB::table('users')->where('id',1)->update(['role_id'=>1,'email'=>'fixture-admin@example.test']);
 DB::table('users')->insert(['id'=>2,'role_id'=>2,'name'=>'Viewer','email'=>'fixture-viewer@example.test','password'=>Hash::make('ViewerFixtureOnly')]);
 foreach (['fixture-token'=>1,'viewer-token'=>2] as $token=>$userId) DB::table('access_tokens')->insert(['user_id'=>$userId,'token_hash'=>hash('sha256',$token),'expires_at'=>now()->addHour()]);
+$fixtureLimiter=new Illuminate\Cache\RateLimiter(new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore()));
+$fixtureLimiter->for('api',fn(Request $request)=>Illuminate\Cache\RateLimiting\Limit::perMinute(120)->by($request->ip()));
+$app->instance(Illuminate\Cache\RateLimiter::class,$fixtureLimiter);
 $httpKernel=$app->make(Illuminate\Contracts\Http\Kernel::class);
 function barcodeHttp(string $method,string $path,?string $token,array $body=[]){
     global $httpKernel;
@@ -164,6 +167,7 @@ function barcodeHttp(string $method,string $path,?string $token,array $body=[]){
 }
 checkBarcode(barcodeHttp('GET','/scan?value=9009-40-BLK',null)->getStatusCode()===401,'Actual scan route rejects unauthenticated access');
 $scanResponse=barcodeHttp('GET','/scan?value=9009-40-BLK','viewer-token');
+if($scanResponse->getStatusCode()!==200)echo $scanResponse->getStatusCode().' '.$scanResponse->getContent().PHP_EOL;
 checkBarcode($scanResponse->getStatusCode()===200 && !str_contains($scanResponse->getContent(),'production_cost'),'Actual scan route permits ERP viewers and never returns production cost');
 $legacyScan=barcodeHttp('GET','/scan?value=9009-41-BLK-TAN&include_price=1','viewer-token');
 checkBarcode($legacyScan->getStatusCode()===200 && !str_contains($legacyScan->getContent(),'price'), 'Actual scan API hides saved prices even with include_price requested');

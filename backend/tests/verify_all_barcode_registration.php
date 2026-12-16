@@ -3,11 +3,11 @@ $registrationDone=false;register_shutdown_function(function()use(&$registrationD
 require __DIR__.'/verify_new_barcode_workflow.php';
 use Illuminate\Support\Facades\DB;
 $registration=new App\Services\Inventory\BarcodeRegistrationService();
-checkBarcode($registration->status()['expected']===3618 && !$registration->status()['ready'],'Status includes 3613 variant labels and five gender labels');
+checkBarcode($registration->status()['expected']===3843 && !$registration->status()['ready'],'Status includes old masters and colours plus new variant and gender labels');
 $stockBefore=DB::table('finished_goods_stock')->sum('quantity');
 $articleCount=DB::table('articles')->count();
 $registration->register();$registration->register();
-checkBarcode($registration->status()['registered']===3618 && $registration->status()['ready'],'All supplied printed values register idempotently');
+checkBarcode($registration->status()['registered']===3843 && $registration->status()['ready'],'All supplied old and new printed values register idempotently');
 checkBarcode(DB::table('gender_label_barcodes')->count()===5,'Gender labels stay separate for the same article');
 foreach(['AS26L9346'=>['9346','ladies'],'AS26G9346'=>['9346','gents'],'AS26L9347'=>['9347','ladies'],'AS26G9347'=>['9347','gents'],'AS26L1100'=>['1100','ladies']] as $value=>$expected){
     $details=$controller->scan(barcodeRequest(['value'=>$value]))->getData(true);

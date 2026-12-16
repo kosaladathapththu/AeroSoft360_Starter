@@ -78,9 +78,7 @@ final class BarcodeController
             abort_unless(\Illuminate\Support\Facades\Schema::hasTable($table),503,'Register all supplied barcodes on this ERP installation first.');
         }
         $details=(new \App\Services\Inventory\StockBarcodeLookup())->find($d['value']);
-        $article=DB::table('articles')->where('code',$details['article_number'])->first();
-        $details['stock_quantity']=$article && \Illuminate\Support\Facades\Schema::hasTable('finished_goods_stock') ? (float)DB::table('finished_goods_stock')->where('article_id',$article->id)->sum('quantity') : 0;
-        return response()->json($details);
+        return response()->json((new \App\Services\Inventory\BarcodeProductDetailsService())->describe($details));
     }
 
     public function registerLabels(Request $r)

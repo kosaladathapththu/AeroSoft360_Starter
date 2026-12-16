@@ -7,3 +7,9 @@
 .simple-scanned dt { font-size:12px; color:#607386; }
 .simple-scanned dd { margin:4px 0; font-weight:700; overflow-wrap:anywhere; }
 @media(max-width:480px) { .simple-scanned dl { grid-template-columns:1fr; } }
+.barcode-details-table { max-width:100%; overflow-x:auto; margin:12px 0; }
+.barcode-details-table table { width:100%; border-collapse:collapse; text-align:left; }
+.barcode-details-table th, .barcode-details-table td { padding:10px; border-bottom:1px solid #dce5eb; }
+.barcode-stock-note { background:#f1f6f8; padding:12px; border-radius:8px; font-size:14px; }
+.barcode-matched-variant { background:#e0f3e9; font-weight:700; }
+.barcode-available-variants { max-height:360px; overflow:auto; margin:16px 0; }

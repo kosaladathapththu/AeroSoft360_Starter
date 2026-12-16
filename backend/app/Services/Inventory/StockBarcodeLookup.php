@@ -15,6 +15,13 @@ final class StockBarcodeLookup
             return (new BarcodeCatalogueService())->details($value);
         }
         $article = DB::table('articles')->where('code', $value)->first();
+        if(!$article){
+            foreach(['variant_label_barcodes','gender_label_barcodes','article_barcodes','article_colour_barcodes'] as $table){
+                if(!Schema::hasTable($table))continue;
+                $registered=DB::table($table)->where('article_code',$value)->first();
+                if($registered)return ['barcode_id'=>null,'article_number'=>$registered->article_code,'name'=>$registered->article_code,'category'=>'','value'=>$value,'label_kind'=>'article_number','size'=>'','colour'=>'','active'=>false,'article_status'=>'missing'];
+            }
+        }
         abort_unless($article, 404, 'No registered barcode or article number matches this value. Check the scanned label or add the article in Pricing List.');
         return ['article_number'=>$article->code, 'name'=>$article->name, 'category'=>$article->category,
             'value'=>$value, 'label_kind'=>'article_number', 'size'=>'', 'colour'=>'',

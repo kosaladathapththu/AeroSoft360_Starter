@@ -3,6 +3,9 @@ import JsBarcode from "jsbarcode";
 export type BarcodeDetails = {
   barcode_id: number | null; article_barcode_id?: number; article_colour_barcode_id?: number; variant_label_barcode_id?: number; label_kind?: string; value: string; article_number: string; name: string; size: string; colour: string;
   category: string; audience?: string; selling_price?: number | string | null; active?: boolean; article_status?: string; stock_quantity?: number;
+  available_sizes?: string[]; available_colours?: string[]; available_groups?: string[];
+  available_variants?: {size:string;colour:string}[];
+  stock_balances?: {scope:string;size:string|null;colour:string|null;quantity:number}[]; stock_note?: string;
 };
 export type LabelSettings = { width: number; height: number; show_price: boolean };
 export type LabelItem = { quantity: number; snapshot: BarcodeDetails };

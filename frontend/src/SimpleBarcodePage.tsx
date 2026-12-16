@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BarcodeDetails, LabelSettings, exportLabels, labelCanvas, printLabels } from "./barcode-label";
 import "./simple-barcode.css";
 import CameraBarcodeScanner from './CameraBarcodeScanner';
+import BarcodeScanDetails from './BarcodeScanDetails';
 import { requestError } from './request-error';
 
 type Candidate = { article_id: number; colour: string; size: string; price_conflict: boolean };
@@ -29,6 +30,8 @@ export default function SimpleBarcodePage({ api, token, permissions, onLogout }:
   const [settings, setSettings] = useState<LabelSettings>({ width: 80, height: 35, show_price: false });
   const [scan, setScan] = useState("");
   const [scanned, setScanned] = useState<BarcodeDetails | null>(null);
+  const [scanError, setScanError] = useState('');
+  const scanPending=useRef(false);
   const request = useCallback(async (path: string, body?: unknown) => {
     const response = await fetch(`${api}/barcode${path}`, {
       method: body ? "POST" : "GET",
@@ -45,7 +48,13 @@ export default function SimpleBarcodePage({ api, token, permissions, onLogout }:
     setBusy(true); setError("");
     try { await work(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
-  const lookup = (value: string) => { setScan(value); setScanned(null); return run(async () => setScanned(await request(`/scan?value=${encodeURIComponent(value.trim())}`))); };
+  const lookup = async (value: string) => {
+    if(scanPending.current || busy || !value.trim())return;
+    scanPending.current=true;setBusy(true);setScan(value);setScanned(null);setScanError('');
+    try{setScanned(await request(`/scan?value=${encodeURIComponent(value.trim())}`));}
+    catch(e){setScanError((e as Error).message);}
+    finally{scanPending.current=false;setBusy(false);}
+  };
   const selectedArticle = catalogue.articles.find(a => normalized(a.code) === normalized(article));
   const variantLabels=catalogue.variant_labels.filter(v=>normalized(v.article_code)===normalized(article));
   const colours = [...new Set([...variantLabels.map(v=>v.colour),...catalogue.candidates.filter(c => !selectedArticle || Number(c.article_id) === Number(selectedArticle.id)).map(c => c.colour)].filter(Boolean))].sort();
@@ -118,7 +127,7 @@ export default function SimpleBarcodePage({ api, token, permissions, onLogout }:
         <details><summary>Print options</summary><div className="simple-print-options"><label>Quantity<input type="number" min={1} max={1000} value={quantity} onChange={e => setQuantity(Number(e.target.value))}/></label><label>Width (mm)<input type="number" min={30} max={210} value={settings.width} onChange={e => setSettings(s => ({ ...s, width: Number(e.target.value) }))}/></label><label>Height (mm)<input type="number" min={25} max={297} value={settings.height} onChange={e => setSettings(s => ({ ...s, height: Number(e.target.value) }))}/></label></div></details>
       </section>}
     </section>
-    <details className="simple-scan"><summary>Scan a barcode — product details</summary><form onSubmit={e => { e.preventDefault(); void lookup(scan); }}><label>Barcode<input required placeholder="Scan or enter barcode" value={scan} onChange={e => {setScan(e.target.value);setScanned(null);}} maxLength={160}/></label><button disabled={busy}>View product details</button></form><CameraBarcodeScanner disabled={busy} onScan={value => {void lookup(value);}}/>{scanned && <article className="simple-scanned" aria-live="polite"><h2>Article {scanned.article_number}</h2><p>{scanned.name}</p><dl><div><dt>Size</dt><dd>{scanned.size || 'All sizes'}</dd></div><div><dt>Colour</dt><dd>{scanned.colour || 'All colours'}</dd></div><div><dt>Gender / group</dt><dd>{scanned.audience || 'Not specified'}</dd></div><div><dt>Type</dt><dd>{scanned.category || 'Not configured'}</dd></div><div><dt>Total article stock</dt><dd>{Number(scanned.stock_quantity || 0).toLocaleString()} pcs</dd></div></dl><small>Barcode: {scanned.value}</small>{scanned.article_status === 'missing' && <p>Registered label. Receive this article through Update Stock by Barcode to add it to inventory.</p>}</article>}</details>
+    <details className="simple-scan"><summary>Scan a barcode — product details</summary>{scanError && <p role="alert" className="simple-barcode-error">{scanError}</p>}<form onSubmit={e => { e.preventDefault(); void lookup(scan); }}><label>Barcode<input required disabled={busy} placeholder="Scan or enter barcode" value={scan} onChange={e => {setScan(e.target.value);setScanned(null);}} maxLength={160}/></label><button disabled={busy}>View product details</button></form><CameraBarcodeScanner disabled={busy} onScan={value => {void lookup(value);}}/>{scanned && <BarcodeScanDetails product={scanned}/>}</details>
     </div>
   </main>;
 }

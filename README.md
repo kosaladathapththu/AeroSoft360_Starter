@@ -1,5 +1,9 @@
 # AeroSoft360
 
+### Master and piece barcode lookup
+
+The scan screen preserves previous printed master and piece barcodes and accepts bare registered article numbers, even if an article has labels but has not yet been received into the inventory master. It shows the full recorded size/colour catalogue and actual inventory balance scopes. A piece scan identifies its size/colour and highlights that combination. Article totals and catalogue pack quantities are not fabricated into size/colour inventory. The explicit registration button now includes the prior 218 master labels and seven colour labels, for 3,843 supplied values overall, preserving existing values and quantities.
+
 ## Supplied barcode registration (16 December 2026)
 
 The standalone `/barcode` and `/barcodes` screen now reports the installed supplied-label count out of 3,618. After password confirmation, an administrator can explicitly click Register all supplied barcodes. The protected, rate-limited action applies only the reviewed variant-label and gender-label setup/imports; normal requests never create registry tables. Repeating the import preserves identities and does not change stock, pricing or product masters. The gender registry keeps 9346 ladies/gents and 9347 ladies/gents distinct, and includes 1100 ladies, using the exact values printed in the supplied PDFs. The ERP scan card accepts readers, phone cameras or typed values and shows article, size, colour, gender/group, type and total article quantity, with no prices. Gender labels can be received through the same article-total inventory workflow. Hosting must receive this update before its registration button or new scan mappings are available.
