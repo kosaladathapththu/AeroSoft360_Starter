@@ -1,4 +1,5 @@
 import { stockAvailability } from "./stock-availability";
+import { requestError } from './request-error';
 import CommissionCategoriesPage from "./CommissionCategoriesPage";
 import ItemSearchSelect from "./ItemSearchSelect";
 import SiteFooter from "./SiteFooter";
@@ -199,7 +200,7 @@ export default function App() {
   const [data, setData] = useState<Workspace>(empty),
     [profile, setProfile] = useState<Profile | null>(null),
     [authReady, setAuthReady] = useState(false),
-    [page, setPage] = useState(window.location.pathname.replace(/\/$/, "") === "/barcode" ? "Barcode Management" : "Dashboard"),
+    [page, setPage] = useState(['/barcode','/barcodes'].includes(window.location.pathname.replace(/\/$/, "")) ? "Barcode Management" : "Dashboard"),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [modal, setModal] = useState(""),
@@ -219,7 +220,7 @@ export default function App() {
     return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', escape); };
   }, [menu]);
   useEffect(() => {
-    const pop = () => setPage(window.location.pathname.replace(/\/$/, "") === "/barcode" ? "Barcode Management" : "Dashboard");
+    const pop = () => setPage(['/barcode','/barcodes'].includes(window.location.pathname.replace(/\/$/, "")) ? "Barcode Management" : "Dashboard");
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
@@ -381,8 +382,8 @@ export default function App() {
     },
   ] as const;
   const goToPage = (name: string, context?: WorkflowContext) => {
-    if (name === "Barcode Management" && window.location.pathname !== "/barcode") window.history.pushState(null, "", "/barcode");
-    else if (name !== "Barcode Management" && window.location.pathname.replace(/\/$/, "") === "/barcode") window.history.pushState(null, "", "/");
+    if (name === "Barcode Management" && !['/barcode','/barcodes'].includes(window.location.pathname.replace(/\/$/, ""))) window.history.pushState(null, "", "/barcodes");
+    else if (name !== "Barcode Management" && ['/barcode','/barcodes'].includes(window.location.pathname.replace(/\/$/, ""))) window.history.pushState(null, "", "/");
     setWorkflowContext({ ...context, version: Date.now() });
     setRequestedReport("");
     setPage(name);
@@ -1035,15 +1036,9 @@ function SalesPage({
       },
       body: body ? JSON.stringify(body) : undefined,
     });
-    const json = await response.json();
-    if (!response.ok)
-      throw new Error(
-        json.message ||
-          Object.values(json.errors || {})
-            .flat()
-            .join(" ") ||
-          "Request failed.",
-      );
+    const json = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(requestError(json, response.status));
+    if (!json) throw new Error('The server returned an unreadable response. Check the record list before retrying to avoid creating a duplicate.');
     await loadSales();
     if (path === "customer-collections") {
       setSavedCollectionId(Number(json.id));
@@ -4353,7 +4348,8 @@ function SalesCreateModal({
     for (const field of fields) {
       if (!field.disabled && !field.checkValidity()) {
         setOrderStep(step);
-        window.requestAnimationFrame(() => field.reportValidity());
+        setOrderStepError(field.validationMessage || 'Complete the highlighted field before creating the order.');
+        window.requestAnimationFrame(() => { field.scrollIntoView({ block: 'center' }); field.reportValidity(); });
         return false;
       }
     }
@@ -4401,6 +4397,8 @@ function SalesCreateModal({
   };
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
+    setSubmitError('');
     if (isEasyOrder && orderStep < 3) {
       advanceOrder();
       return;
@@ -4694,6 +4692,7 @@ function SalesCreateModal({
       );
     } catch (error) {
       setSubmitError((error as Error).message);
+      requestAnimationFrame(() => orderForm.current?.querySelector<HTMLElement>('.record-submit-error')?.focus());
     } finally {
       setBusy(false);
     }
@@ -6851,15 +6850,11 @@ function SalesCreateModal({
           ) : (
             <>
               <CollectionFields data={data} initial={initial} user={currentUser} busy={busy} />
-              {submitError && (
-                <div className="error" role="alert">
-                  {submitError}
-                </div>
-              )}
             </>
           )}
         </div>
         <div className="popup-footer">
+          {submitError && <div className="error record-submit-error" role="alert" tabIndex={-1}>{submitError}</div>}
           <div className="actions">
             {isEasyOrder && (
               <div className="easy-order-footer-total">

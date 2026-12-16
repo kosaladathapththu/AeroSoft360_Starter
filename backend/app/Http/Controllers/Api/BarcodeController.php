@@ -62,7 +62,7 @@ final class BarcodeController
         $issued = DB::table('product_barcodes as b')->join('article_variants as v', 'v.id', '=', 'b.variant_id')
             ->join('articles as a', 'a.id', '=', 'v.article_id')->join('product_sizes as s', 's.id', '=', 'v.size_id')
             ->join('product_colours as c', 'c.id', '=', 'v.colour_id')->select('b.id', 'b.value', 'v.id as variant_id', 'v.active', 'a.code as article_number', 's.name as size', 'c.name as colour')->orderByDesc('b.id')->get();
-        return response()->json(['unlocked' => true, 'articles' => $articles, 'candidates' => $candidates, 'article_barcodes'=>$permanentArticles, 'article_colour_barcodes'=>$permanentColours,
+        return response()->json(['unlocked' => true, 'registration'=>(new \App\Services\Inventory\BarcodeRegistrationService())->status(), 'articles' => $articles, 'candidates' => $candidates, 'variant_labels'=>\Illuminate\Support\Facades\Schema::hasTable('variant_label_barcodes') ? DB::table('variant_label_barcodes')->get() : [], 'article_barcodes'=>$permanentArticles, 'article_colour_barcodes'=>$permanentColours,
             'sizes' => DB::table('product_sizes')->orderBy('name')->get(), 'colours' => DB::table('product_colours')->orderBy('name')->get(),
             'categories' => DB::table('catalog_terms')->where('kind', 'category')->where('active', true)->pluck('name')->merge($articles->pluck('category'))->filter()->unique()->values(),
             'issued' => $issued, 'history' => DB::table('barcode_print_jobs as j')->leftJoin('users as u', 'u.id', '=', 'j.created_by')
@@ -73,7 +73,22 @@ final class BarcodeController
     {
         $this->catalogue->ready();
         $d = $r->validate(['value' => 'required|string|max:160', 'include_price' => 'nullable|boolean']);
-        return response()->json((new \App\Services\Inventory\ArticleColourBarcodeService())->scan($d['value']) ?? (new \App\Services\Inventory\ArticleBarcodeService())->scan($d['value']) ?? $this->catalogue->details($d['value']));
+        if(preg_match('/^AS26[VLG]/',trim($d['value']))) {
+            $table=str_starts_with(trim($d['value']),'AS26V')?'variant_label_barcodes':'gender_label_barcodes';
+            abort_unless(\Illuminate\Support\Facades\Schema::hasTable($table),503,'Register all supplied barcodes on this ERP installation first.');
+        }
+        $details=(new \App\Services\Inventory\StockBarcodeLookup())->find($d['value']);
+        $article=DB::table('articles')->where('code',$details['article_number'])->first();
+        $details['stock_quantity']=$article && \Illuminate\Support\Facades\Schema::hasTable('finished_goods_stock') ? (float)DB::table('finished_goods_stock')->where('article_id',$article->id)->sum('quantity') : 0;
+        return response()->json($details);
+    }
+
+    public function registerLabels(Request $r)
+    {
+        $this->admin($r);
+        $result=(new \App\Services\Inventory\BarcodeRegistrationService())->register();
+        $this->catalogue->audit('barcode.supplied_register_installed',0,['user_id'=>$r->attributes->get('auth_user')->id]+$result);
+        return response()->json($result);
     }
 
     public function term(Request $r)
@@ -184,15 +199,20 @@ final class BarcodeController
     public function saveGenerate(Request $r)
     {
         $this->admin($r);
+        if ($r->boolean('variant_labels')) {
+            $r->validate(['article_code'=>'required|string|max:30','size'=>'required|string|max:30','colour'=>'required|string|max:80','price'=>'prohibited']);
+            $existing=(new \App\Services\Inventory\VariantLabelBarcodeService())->find($r->input('article_code'),$r->input('size'),$r->input('colour'));
+            if($existing)return response()->json($existing);
+        }
         $articleRegister=new \App\Services\Inventory\ArticleBarcodeService();
         $colourRegister=new \App\Services\Inventory\ArticleColourBarcodeService();
-        if($colourRegister->hasArticle((string)$r->input('article_code',''))){
+        if(!$r->boolean('variant_labels') && $colourRegister->hasArticle((string)$r->input('article_code',''))){
             $permanentColour=$colourRegister->find((string)$r->input('article_code',''),(string)$r->input('colour',''));
             abort_unless($permanentColour,422,'Select one of this article\'s registered colours. Existing printed barcode values are preserved.');
             return response()->json($colourRegister->details($permanentColour));
         }
         $permanent=$articleRegister->find((string)$r->input('article_code',''));
-        if($permanent)return response()->json($articleRegister->details($permanent));
+        if($permanent && !$r->boolean('variant_labels'))return response()->json($articleRegister->details($permanent));
         $d = $r->validate(['article_code'=>'required|string|max:30', 'article_name'=>'nullable|string|max:160',
             'category'=>'nullable|string|max:80', 'colour'=>['required','string','max:80','regex:/^[^,;|\r\n]+$/'], 'size'=>['required','string','max:30','regex:/^[^,;|\r\n]+$/'],
             'audience'=>'nullable|string|max:20', 'price'=>'prohibited', 'add_new'=>'required|boolean']);
@@ -236,11 +256,35 @@ final class BarcodeController
                     'sort_order'=>0,'price_source'=>'Barcode entry','price_updated_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);
                 $this->catalogue->audit('barcode.catalogue_addition', (int)$article->id, ['new_article'=>$createdArticle,'size'=>$size,'colour'=>$colour,'user_id'=>$r->attributes->get('auth_user')->id]);
             }
+            if($r->boolean('variant_labels')) return response()->json((new \App\Services\Inventory\VariantLabelBarcodeService())->issue($code,$size,$colour,(int)$r->attributes->get('auth_user')->id));
             $quick = clone $r;
             $quick->merge(['article_id'=>(int)$article->id,'size'=>$size,'colour'=>$colour]);
             $product = $this->quickGenerate($quick)->getData(true);
             return response()->json($this->catalogue->details($product['value']));
         }, 3);
+    }
+
+    public function variantPrintJob(Request $r)
+    {
+        $this->admin($r);
+        $d=$r->validate(['request_key'=>'required|uuid','variant_label_barcode_id'=>'required|integer|exists:variant_label_barcodes,id',
+            'quantity'=>'required|integer|min:1|max:1000','output'=>'required|in:print,pdf','width'=>'required|numeric|min:30|max:210','height'=>'required|numeric|min:25|max:297']);
+        return DB::transaction(function()use($d,$r){
+            $user=(int)$r->attributes->get('auth_user')->id;
+            DB::table('users')->where('id',$user)->lockForUpdate()->first();
+            $hash=hash('sha256',json_encode($d));
+            $job=DB::table('barcode_print_jobs')->where('request_key',$d['request_key'])->first();
+            if($job)abort_unless($job->payload_hash===$hash && (int)$job->created_by===$user,409,'Print reference already used.');
+            if(!$job){
+                $row=DB::table('variant_label_barcodes')->find($d['variant_label_barcode_id']);
+                $details=(new \App\Services\Inventory\VariantLabelBarcodeService())->scan($row->value);
+                $id=DB::table('barcode_print_jobs')->insertGetId(['request_key'=>$d['request_key'],'payload_hash'=>$hash,'created_by'=>$user,
+                    'output'=>$d['output'],'settings'=>json_encode(['width'=>$d['width'],'height'=>$d['height'],'show_price'=>false]),'label_count'=>$d['quantity'],'created_at'=>now()]);
+                DB::table('variant_label_print_items')->insert(['print_job_id'=>$id,'variant_label_barcode_id'=>$row->id,'quantity'=>$d['quantity'],'snapshot'=>json_encode($details)]);
+                $this->catalogue->audit('barcode.variant_output_prepared',$id,['user_id'=>$user,'value'=>$row->value]);
+            }else $id=$job->id;
+            return response()->json(['id'=>$id,'items'=>DB::table('variant_label_print_items')->where('print_job_id',$id)->get()->map(fn($item)=>['quantity'=>$item->quantity,'snapshot'=>json_decode($item->snapshot,true)])]);
+        });
     }
 
     public function articlePrintJob(Request $r)

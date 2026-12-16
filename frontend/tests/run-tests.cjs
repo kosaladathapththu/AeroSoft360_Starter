@@ -1,6 +1,7 @@
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const suites = [
+  "verify-request-error.cjs",
   "verify-camera-scanner.cjs",
   "verify-barcodes.cjs",
   "verify-invoice-display.cjs",

@@ -569,11 +569,17 @@ class SalesController
                     $d,
                 );
             }
-            $num =
-                "CPO-" .
-                now()->format("ym") .
-                "-" .
-                str_pad((string) (DB::table("customer_pos")->count() + 1), 4, "0", STR_PAD_LEFT);
+            // Count is not a sequence: deleting/importing orders leaves gaps.
+            // Lock the monthly number range and use its highest numeric suffix.
+            $prefix = 'CPO-'.now()->format('ym').'-';
+            $numbers = DB::table('customer_pos')->where('number', 'like', $prefix.'%')
+                ->orderBy('number')->lockForUpdate()->pluck('number');
+            $sequence = 0;
+            foreach ($numbers as $number) {
+                $suffix = substr($number, strlen($prefix));
+                if (ctype_digit($suffix)) $sequence = max($sequence, (int)$suffix);
+            }
+            $num = $prefix.str_pad((string)($sequence + 1), 4, '0', STR_PAD_LEFT);
             $id = DB::table("customer_pos")->insertGetId([
                 "number" => $num,
                 "customer_id" => $customerId,
@@ -661,7 +667,7 @@ class SalesController
                     "credit_amount" => $total - $cash,
                 ]);
             return DB::table("customer_pos")->find($id);
-        });
+        }, 3);
         return response()->json($po, 201);
     }
     public function updatePo(Request $r, int $id): JsonResponse

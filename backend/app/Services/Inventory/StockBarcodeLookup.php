@@ -9,7 +9,7 @@ final class StockBarcodeLookup
     public function find(string $value): array
     {
         $value = trim($value);
-        $details = (new ArticleColourBarcodeService())->scan($value) ?? (new ArticleBarcodeService())->scan($value);
+        $details = (new GenderLabelBarcodeService())->scan($value) ?? (new VariantLabelBarcodeService())->scan($value) ?? (new ArticleColourBarcodeService())->scan($value) ?? (new ArticleBarcodeService())->scan($value);
         if ($details) return $details;
         if (Schema::hasTable('product_barcodes') && DB::table('product_barcodes')->where('value', $value)->exists()) {
             return (new BarcodeCatalogueService())->details($value);

@@ -30,6 +30,8 @@ Route::prefix("v1")->group(function (): void {
             Route::post('/quick-generate', [$controller, 'quickGenerate']);
             Route::post('/save-generate', [$controller, 'saveGenerate']);
             Route::post('/article-print-jobs', [$controller, 'articlePrintJob']);
+            Route::post('/variant-print-jobs', [$controller, 'variantPrintJob']);
+            Route::post('/register-labels', [$controller, 'registerLabels'])->middleware('throttle:3,1,barcode-registration-');
             Route::put('/variants/{id}', [$controller, 'variant']);
             Route::post('/print-jobs', [$controller, 'printJob']);
             Route::get('/print-jobs/{id}', [$controller, 'history']);

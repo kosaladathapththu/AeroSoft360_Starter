@@ -1,7 +1,7 @@
 import { FormEvent, useRef, useState } from 'react';
 import CameraBarcodeScanner from './CameraBarcodeScanner';
 
-type Result = { product: { article_number: string; name: string; colour: string; size: string }; balances: { key: string; label: string; quantity: number }[] };
+type Result = { product: { article_number: string; name: string; colour: string; size: string }; new_inventory_article?: boolean; balances: { key: string; label: string; quantity: number }[] };
 
 export default function BarcodeStockPage({ api, token, canManage }: { api: string; token: string; canManage: boolean }) {
   const scanner = useRef<HTMLInputElement>(null);
@@ -57,6 +57,7 @@ export default function BarcodeStockPage({ api, token, canManage }: { api: strin
         <CameraBarcodeScanner disabled={busy} onScan={scanned => { void lookup(scanned); }} />
         {result && <form onSubmit={save} style={{ marginTop: 24 }}>
           <h2>Article {result.product.article_number}</h2><p>{result.product.name}{result.product.colour && ` · ${result.product.colour}`}{result.product.size && ` · Size ${result.product.size}`}</p>
+          {result.new_inventory_article && <p>This registered article is new to inventory. Saving will add its article record and the received pieces. Configure selling prices in Pricing List before selling it.</p>}
           {balance && <p>Total article stock: <strong>{balance.quantity} pcs</strong></p>}
           <label>Pieces to add<input ref={pieces} type="number" min="1" max="1000000" step="1" required disabled={busy} value={quantity} onChange={e => { setQuantity(e.target.value); setRequestId(crypto.randomUUID()); }} /></label>
           {balance && Number(quantity) > 0 && <p>After addition: <strong>{balance.quantity + Number(quantity)} pcs</strong></p>}

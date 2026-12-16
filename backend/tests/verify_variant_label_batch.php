@@ -1,0 +1,21 @@
+<?php
+require __DIR__.'/../vendor/autoload.php';
+$app=require __DIR__.'/../bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+config(['database.default'=>'sqlite','database.connections.sqlite'=>['driver'=>'sqlite','database'=>':memory:','prefix'=>'']]);
+use Illuminate\Support\Facades\{DB,Schema};
+$done=false;register_shutdown_function(function()use(&$done){if(!$done)exit(1);});
+Schema::create('articles',function($t){$t->id();$t->string('code');$t->string('name');$t->string('category');$t->string('status');});
+$register=json_decode(file_get_contents(__DIR__.'/../database/data/variant-barcode-register-2026-12-15.json'),true);
+$first=$register['records'][0];
+DB::table('articles')->insert(['code'=>$first['article_code'],'name'=>'Fixture','category'=>'Shoes','status'=>'active']);
+$migration=require __DIR__.'/../database/migrations/2026_12_15_000001_create_variant_label_barcodes.php';
+$migration->up();$migration->up();
+if(DB::table('variant_label_barcodes')->count()!==count($register['records']))throw new RuntimeException('Registry count mismatch');
+$service=new App\Services\Inventory\VariantLabelBarcodeService();
+$details=$service->scan($first['value']);
+if($details['size']!==$first['size']||$details['colour']!==$first['colour']||!$details['active'])throw new RuntimeException('Wrong identity');
+if(isset($details['price'])||isset($details['unit_price']))throw new RuntimeException('Price exposed');
+if(count(array_filter($register['records'],fn($r)=>$r['article_code']==='9346'))!==35)throw new RuntimeException('9346 incomplete');
+if($service->scan('UNKNOWN')!==null)throw new RuntimeException('Unknown accepted');
+echo 'PASS: registry imported idempotently; exact size/colour lookup; no price; 35 confirmed 9346 labels.'.PHP_EOL;
+$done=true;

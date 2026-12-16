@@ -3,6 +3,51 @@
 Target: https://erp.supuncompanies.com
 Account: /home/camymarket
 
+## 16 December 2026: register supplied labels and show ERP scan details
+
+Extract this update into `/home/camymarket`, preserving `.env`, storage and the database. Then open `/barcode` or `/barcodes`, sign in as administrator and confirm the current administrator password. The page displays a registration count out of **3,618**. Click **Register all supplied barcodes** if setup is incomplete. This is an explicit administrator action applying ONLY the reviewed variant registry and gender-label setup/import; ordinary page loads, scans and generation never install tables. Existing saved values and stock quantities remain unchanged. Repeated registration is safe; mismatched existing identities are not overwritten.
+
+The 3,618 values include the 3,613 variant labels and these five exact printed gender labels:
+
+| Barcode | Article | Gender |
+|---|---|---|
+| AS26L9346 | 9346 | ladies |
+| AS26G9346 | 9346 | gents |
+| AS26L9347 | 9347 | ladies |
+| AS26G9347 | 9347 | gents |
+| AS26L1100 | 1100 | ladies |
+
+Open **Scan a barcode — product details**, click its input and scan (or use the phone-camera button). The ERP shows article, size/colour when present, gender/group, type and total article stock. No price or cost is shown. Registration does not receive stock; use Inventory > Update Stock by Barcode to enter actual pieces. A registered gender label missing its inventory master can create that article when a receipt is explicitly saved. POS still requires a configured sale item and selling price.
+
+For example, `AS26V0002078` identifies article 2501 / size 36 / BE. If barcode generation still reports Server Error after registration, inspect the latest dated Laravel log for that attempt; this release does not assume every server error has the same cause. The customer PO duplicate-number fix is included.
+
+CLI alternative (only these two targeted files; do not run the historical queue):
+
+```sh
+cd /home/camymarket/aerosoft360
+php artisan migrate --path=database/migrations/2026_12_15_000001_create_variant_label_barcodes.php --force
+php artisan migrate --path=database/migrations/2026_12_16_000001_register_gender_label_barcodes.php --force
+php artisan route:clear
+php artisan config:clear
+```
+
+## Customer PO save feedback
+
+Failed record saves now display their error beside the save button, including the Customer PO review screen. Field validation errors take priority over the generic API summary, and invalid order-step fields show a visible explanation. The four-colour scenario (one ten-piece set per colour at LKR 1,450 per piece) is verified in memory to create 40 pieces / LKR 58,000 without issuing stock. This feedback fix needs no additional migration. A particular hosted failure still requires its actual server response or log to diagnose; this package does not claim to resolve an unknown production database error.
+
+## New variant labels: targeted update required
+
+This package includes 3,613 new article-size-colour barcode identities (186 articles; 9346 has seven colours, sizes 40–44). Thirty-three articles without confirmed colours are deliberately deferred and can be generated later through `/barcodes`. Upload frontend and backend together, including `database/data/variant-barcode-register-2026-12-15.json`. Back up the live database, verify the existing barcode setup, then run ONLY this new additive migration for this batch from the private backend directory:
+
+```sh
+php artisan migrate --path=database/migrations/2026_12_15_000001_create_variant_label_barcodes.php --force
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+```
+
+Do not run the full historical migration queue. Do not replace `.env`, runtime storage or business records. This targeted migration adds the new registry and print snapshots, retaining old printed identities and all existing stock quantities. New generation uses the new registry; stock receipts still update shared article totals. Verify a printed new label in scan lookup, stock receiving and POS (where master pricing is configured). This package has not been deployed automatically.
+
 ## 15 December 2026: mobile layout and phone barcode scanning
 
 Shared mobile layouts now cover navigation, record search, form controls, tables, dialogs and POS. Inventory > Update Stock by Barcode and Sales > Point of Sale include Scan with phone camera. Open https://erp.supuncompanies.com on the phone and allow camera access; no phone pairing or separate scanner application is needed. This uses the ERP on the phone, rather than forwarding scans to a desktop browser. Camera scanning stops after one result and never changes stock by itself. Inventory additions use the shared article quantity; completed sales reduce stock through the existing invoice posting.
