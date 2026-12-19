@@ -1,4 +1,5 @@
 import { stockAvailability } from "./stock-availability";
+import SalesPortal from './SalesPortal';
 import { requestError } from './request-error';
 import CommissionCategoriesPage from "./CommissionCategoriesPage";
 import ItemSearchSelect from "./ItemSearchSelect";
@@ -245,7 +246,12 @@ export default function App() {
         headers: { Authorization: `Bearer ${saved}` },
       });
       if (!me.ok) throw new Error("session");
-      setProfile(await me.json());
+      const loadedProfile: Profile = await me.json();
+      setProfile(loadedProfile);
+      if (loadedProfile.user.role_code === 'sales_person') {
+        setData(empty);
+        return;
+      }
       const r = await fetch(`${API}/workspace`, {
         headers: { Authorization: `Bearer ${saved}` },
       });
@@ -490,6 +496,7 @@ export default function App() {
         }}
       /></Suspense>
     );
+  if (profile.user.role_code === 'sales_person') return <SalesPortal api={API} token={token() || ''} name={profile.user.name} onLogout={logout} />;
   if (page === "Barcode Management") return (
     <Suspense fallback={<p role="status">Loading barcode generator…</p>}>
       <BarcodePage api={API} token={token() || ""} permissions={profile.permissions} onLogout={logout} />
@@ -7913,8 +7920,8 @@ function AccessPage({
                   </div>
                   <p className="report-note">
                     For a salesperson login, choose the Salesperson role and link the matching
-                    salesperson profile. Their sales documents will then use that identity
-                    automatically.
+                    salesperson profile. They can view articles and selling prices and submit
+                    customer POs from their phone. Costs and other ERP functions are blocked.
                   </p>
                   <label className="access-check">
                     <input

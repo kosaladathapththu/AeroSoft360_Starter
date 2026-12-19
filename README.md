@@ -1,5 +1,29 @@
 # AeroSoft360
 
+## Salesperson logins and phone ordering (19 December 2026)
+
+Administrators can register each salesperson with a separate email and password. First create their profile in **Master Data > Salespersons**, then open **Administration > Access Control > Users > Add user**, choose **Salesperson** as the role and select their **Linked salesperson**. Each profile can be linked to only one login. Accounts can be disabled or their passwords reset through the existing user management screen.
+
+Signing in with this role opens the dedicated responsive sales portal on phones and desktops. It includes searchable articles and per-size selling prices, a customer PO form with size/colour selection, editable piece quantities, cash/credit terms, a total for review, and the salesperson's own PO history. Customers must already be registered by the company. Orders enter the existing company Customer POs queue as drafts for processing; submission does not invoice, collect payment or change inventory. PO history labels these drafts as awaiting company processing.
+
+Salespeople cannot access costs, accounting, stock management, other ERP screens, another representative's orders, PO conversion, editing or deletion. The API enforces this restriction even when the old Salesperson role still has broad permissions. PO submission forces the logged-in representative and current catalogue selling prices, rejects unavailable articles/sizes/colours, and ignores supplied price overrides or opening balances. An audit entry identifies the submitting login.
+
+Deploy the frontend and backend together. On an existing installation, apply only the targeted permission cleanup migration after reviewing the deployed schema:
+
+```powershell
+cd backend
+php artisan migrate --path=database/migrations/2026_12_19_000001_restrict_salesperson_access.php
+```
+
+This removes ERP permissions from the Salesperson role only; the protected portal does not need those permissions. Existing installations must already have the earlier users-to-sales-representatives migration installed. Use the hosted HTTPS site on phones. Verification uses an isolated in-memory SQLite database, never the ERP database:
+
+```powershell
+php -d extension=pdo_sqlite backend/tests/verify_sales_portal.php
+cd frontend
+npm test
+npm run build
+```
+
 ### Master and piece barcode lookup
 
 The scan screen preserves previous printed master and piece barcodes and accepts bare registered article numbers, even if an article has labels but has not yet been received into the inventory master. It shows the full recorded size/colour catalogue and actual inventory balance scopes. A piece scan identifies its size/colour and highlights that combination. Article totals and catalogue pack quantities are not fabricated into size/colour inventory. The explicit registration button now includes the prior 218 master labels and seven colour labels, for 3,843 supplied values overall, preserving existing values and quantities.

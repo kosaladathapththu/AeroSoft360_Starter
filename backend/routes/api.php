@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix("v1")->group(function (): void {
     Route::post("/auth/login", [AuthController::class, "login"]);
     Route::middleware("token.auth")->group(function (): void {
+        Route::get('/sales-portal', [\App\Http\Controllers\Api\SalesPortalController::class, 'index']);
+        Route::post('/sales-portal/customer-pos', [\App\Http\Controllers\Api\SalesPortalController::class, 'store']);
         Route::get('/barcode', [\App\Http\Controllers\Api\BarcodeController::class, 'index'])->middleware('permission:workspace.view');
         Route::get('/barcode/scan', [\App\Http\Controllers\Api\BarcodeController::class, 'scan'])->middleware('permission:workspace.view');
         Route::prefix('barcode')->middleware('permission:admin.manage')->group(function (): void {

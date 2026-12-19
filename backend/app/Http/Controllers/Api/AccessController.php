@@ -174,6 +174,8 @@ final class AccessController extends Controller
         $role = DB::table("roles")->find($id);
         abort_unless($role, 404, "Role not found.");
         $data = $this->roleData($request, $id);
+        abort_if($role->code === 'sales_person' && ($data['code'] !== 'sales_person' || !empty($data['permission_ids'])),
+            422, 'The Salesperson role is restricted to the sales portal and cannot have ERP permissions.');
         DB::transaction(function () use ($data, $id, $role) {
             DB::table("roles")
                 ->where("id", $id)

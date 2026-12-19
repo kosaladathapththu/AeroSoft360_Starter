@@ -1,0 +1,100 @@
+<?php
+// Real HTTP routes and controllers, using an isolated in-memory database only.
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+config(['database.default'=>'sqlite', 'database.connections.sqlite'=>['driver'=>'sqlite','database'=>':memory:','prefix'=>'']]);
+Illuminate\Support\Facades\DB::purge('sqlite');
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Http\Request;
+
+$tables = [
+    'roles'=>['code','name','created_at','updated_at'], 'permissions'=>['code'], 'role_permissions'=>['role_id','permission_id'],
+    'users'=>['role_id','sales_rep_id','name','email','active','password','created_at','updated_at'],
+    'access_tokens'=>['user_id','token_hash','expires_at','last_used_at','created_at','updated_at'],
+    'customers'=>['code','name','phone','address','status'], 'sales_representatives'=>['code','name','status'],
+    'articles'=>['code','name','category','status','production_cost','selling_price'],
+    'article_set_templates'=>['article_id','name','status'],
+    'article_set_items'=>['set_template_id','size_label','colours','unit_price','quantity','price_available','production_cost','sort_order'],
+    'customer_pos'=>['number','customer_id','sales_rep_id','customer_po_reference','po_date','sale_type','status','total','cash_amount','credit_amount','created_at','updated_at'],
+    'customer_po_lines'=>['customer_po_id','article_id','colour','order_mode','set_template_id','set_item_id','sets','pieces','rate','fixed_rate','custom_rate','fixed_rates','line_total','created_at','updated_at'],
+    'audit_logs'=>['event','entity_type','entity_id','payload','created_at'],
+];
+foreach ($tables as $table=>$columns) Schema::create($table, function($t) use($columns) {
+    $t->id(); foreach($columns as $column) $t->string($column)->nullable();
+});
+DB::table('roles')->insert([['id'=>1,'code'=>'sales_person','name'=>'Salesperson'],['id'=>2,'code'=>'administrator','name'=>'Administrator']]);
+DB::table('permissions')->insert([['id'=>1,'code'=>'workspace.view'],['id'=>2,'code'=>'accounting.manage'],['id'=>3,'code'=>'admin.manage']]);
+// Deliberately retain legacy broad permissions to verify the hard restriction.
+foreach([1,2] as $role) foreach([1,2,3] as $permission) DB::table('role_permissions')->insert(['role_id'=>$role,'permission_id'=>$permission]);
+foreach([1,2,3] as $id) DB::table('users')->insert(['id'=>$id,'role_id'=>$id===3?2:1,'sales_rep_id'=>$id===3?null:$id,'name'=>'User '.$id,'email'=>'u'.$id.'@example.test','active'=>1]);
+foreach(['rep-one'=>1,'rep-two'=>2,'admin'=>3] as $token=>$id) DB::table('access_tokens')->insert(['user_id'=>$id,'token_hash'=>hash('sha256',$token),'expires_at'=>now()->addHour()]);
+DB::table('sales_representatives')->insert([['id'=>1,'name'=>'One','code'=>'R1','status'=>'active'],['id'=>2,'name'=>'Two','code'=>'R2','status'=>'active']]);
+DB::table('customers')->insert(['id'=>1,'code'=>'C1','name'=>'Customer','phone'=>'0770000000','address'=>'Address','status'=>'active']);
+DB::table('articles')->insert(['id'=>1,'code'=>'A1','name'=>'Article','category'=>'Shoes','status'=>'active','production_cost'=>98765,'selling_price'=>100]);
+DB::table('article_set_templates')->insert(['id'=>1,'article_id'=>1,'name'=>'Standard','status'=>'active']);
+DB::table('article_set_items')->insert(['id'=>1,'set_template_id'=>1,'size_label'=>'40','colours'=>'BLACK/TAN, BROWN','unit_price'=>100,'quantity'=>2,'price_available'=>1,'production_cost'=>98765,'sort_order'=>0]);
+$limiter = new Illuminate\Cache\RateLimiter(new Illuminate\Cache\Repository(new Illuminate\Cache\ArrayStore()));
+$limiter->for('api',fn($r)=>Illuminate\Cache\RateLimiting\Limit::perMinute(1000)->by($r->ip()));
+$app->instance(Illuminate\Cache\RateLimiter::class,$limiter);
+$kernel=$app->make(Illuminate\Contracts\Http\Kernel::class);
+function httpPortal($method,$path,$token='rep-one',$body=[]) {
+    global $kernel;
+    $r=Request::create('/api/v1'.$path,$method,$body); $r->headers->set('Accept','application/json');
+    if($token) $r->headers->set('Authorization','Bearer '.$token);
+    return $kernel->handle($r);
+}
+function verifyPortal($condition,$label) { if(!$condition) throw new RuntimeException($label); echo "PASS $label\n"; }
+verifyPortal(httpPortal('GET','/sales-portal',null)->getStatusCode()===401,'Anonymous access denied');
+verifyPortal(httpPortal('GET','/sales-portal','admin')->getStatusCode()===403,'Portal requires a salesperson identity');
+foreach([['GET','/workspace'],['GET','/sales/workspace'],['GET','/access'],['GET','/barcode/scan'],['GET','/customer-pos/1/export'],['POST','/customer-pos'],['POST','/sales-invoices/manual'],['POST','/customer-collections'],['POST','/users'],['PUT','/articles/1'],['DELETE','/customer-pos/1']] as [$method,$path]) {
+    verifyPortal(httpPortal($method,$path)->getStatusCode()===403, "$method $path denied despite legacy permissions");
+}
+$response=httpPortal('GET','/sales-portal');
+verifyPortal($response->getStatusCode()===200 && !str_contains($response->getContent(),'production_cost') && !str_contains($response->getContent(),'98765'),'Catalogue response exposes selling prices without costs');
+$base=['customer_id'=>1,'sales_rep_id'=>2,'po_date'=>'2026-12-19','sale_type'=>'credit','opening_balance'=>10000,
+    'lines'=>[['set_item_id'=>1,'quantity'=>3,'colour'=>'BLACK/TAN','rate'=>1]]];
+$response=httpPortal('POST','/sales-portal/customer-pos','rep-one',$base);
+if($response->getStatusCode()!==201) echo $response->getContent()."\n";
+verifyPortal($response->getStatusCode()===201,'Salesperson can submit a real customer PO');
+$po=json_decode($response->getContent(),true);
+verifyPortal((int)$po['sales_rep_id']===1 && (float)$po['total']===300.0 && $po['status']==='draft','Server forces own identity, master selling price and company review status');
+verifyPortal(DB::table('customer_po_lines')->value('custom_rate')===null && DB::table('audit_logs')->where('event','salesperson.po_submitted')->count()===1,'Custom rates ignored and submission attributed to login');
+$own=json_decode(httpPortal('GET','/sales-portal')->getContent(),true);
+$other=json_decode(httpPortal('GET','/sales-portal','rep-two')->getContent(),true);
+verifyPortal(count($own['pos'])===1 && count($own['pos'][0]['lines'])===1 && count($other['pos'])===0,'Own PO history includes lines and hides other representatives orders');
+foreach([
+    array_replace($base,['lines'=>[['set_item_id'=>1,'quantity'=>0,'colour'=>'BROWN']]]),
+    array_replace($base,['lines'=>[['set_item_id'=>1,'quantity'=>1.5,'colour'=>'BROWN']]]),
+    array_replace($base,['lines'=>[['set_item_id'=>1,'quantity'=>1,'colour'=>'UNKNOWN']]]),
+    array_replace($base,['lines'=>[['set_item_id'=>1,'quantity'=>1]]]),
+    array_replace($base,['customer_id'=>null,'customer_name'=>'Unauthorised new customer']),
+    array_replace($base,['sale_type'=>'mixed','cash_amount'=>999]),
+] as $invalid) verifyPortal(httpPortal('POST','/sales-portal/customer-pos','rep-one',$invalid)->getStatusCode()===422,'Invalid order rejected');
+verifyPortal(DB::table('customer_pos')->count()===1 && DB::table('customer_po_lines')->count()===1,'Rejected submissions roll back PO and lines');
+DB::table('article_set_items')->where('id',1)->update(['price_available'=>0]);
+verifyPortal(httpPortal('POST','/sales-portal/customer-pos','rep-one',$base)->getStatusCode()===422,'Unpriced catalogue item rejected');
+DB::table('article_set_items')->where('id',1)->update(['price_available'=>1]);
+DB::table('article_set_templates')->where('id',1)->update(['status'=>'inactive']);
+verifyPortal(httpPortal('POST','/sales-portal/customer-pos','rep-one',$base)->getStatusCode()===422,'Inactive price list pack rejected');
+DB::table('sales_representatives')->where('id',1)->update(['status'=>'inactive']);
+verifyPortal(httpPortal('GET','/sales-portal')->getStatusCode()===403,'Inactive salesperson blocked');
+DB::table('users')->where('id',2)->update(['sales_rep_id'=>null]);
+verifyPortal(httpPortal('GET','/sales-portal','rep-two')->getStatusCode()===403,'Missing salesperson link blocked');
+$migration=require __DIR__.'/../database/migrations/2026_12_19_000001_restrict_salesperson_access.php';
+$migration->up(); $migration->up();
+verifyPortal(DB::table('role_permissions')->where('role_id',1)->count()===0 && DB::table('role_permissions')->where('role_id',2)->count()===3,'Migration removes only salesperson permissions and is repeatable');
+verifyPortal(httpPortal('PUT','/roles/1','admin',['code'=>'renamed','name'=>'Salesperson','permission_ids'=>[2]])->getStatusCode()===422,'Restricted salesperson role cannot be renamed or granted ERP permissions');
+DB::table('sales_representatives')->insert(['id'=>4,'name'=>'New salesperson','code'=>'R4','status'=>'active']);
+$registration=['role_id'=>1,'sales_rep_id'=>4,'name'=>'Separate salesperson','email'=>'separate@example.test','password'=>'FixtureOnly123','active'=>true];
+$registered=httpPortal('POST','/users','admin',$registration);
+verifyPortal($registered->getStatusCode()===201 && !str_contains($registered->getContent(),'password'),'Administrator registers a separate login without returning password fields');
+verifyPortal(httpPortal('POST','/users','admin',array_replace($registration,['email'=>'duplicate@example.test']))->getStatusCode()===422,'One salesperson profile cannot be shared by multiple logins');
+verifyPortal(httpPortal('POST','/users','admin',array_replace($registration,['email'=>'unlinked@example.test','sales_rep_id'=>null]))->getStatusCode()===422,'Salesperson registration requires a linked profile');
+$login=httpPortal('POST','/auth/login',null,['email'=>'separate@example.test','password'=>'FixtureOnly123']);
+verifyPortal($login->getStatusCode()===200,'Registered salesperson can sign in with their own credentials');
+$loginData=json_decode($login->getContent(),true);
+verifyPortal($loginData['user']['role_code']==='sales_person' && (int)$loginData['user']['sales_rep_id']===4 && httpPortal('GET','/sales-portal',$loginData['token'])->getStatusCode()===200,'New login opens the restricted portal');
+verifyPortal(httpPortal('POST','/auth/logout',$loginData['token'])->getStatusCode()===200 && httpPortal('GET','/sales-portal',$loginData['token'])->getStatusCode()===401,'Sign out revokes the salesperson session');
+echo "Sales portal checks complete. No ERP database was accessed.\n";

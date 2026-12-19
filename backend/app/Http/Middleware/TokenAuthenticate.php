@@ -28,6 +28,16 @@ class TokenAuthenticate
             )
             ->first();
         abort_unless($user, 401, "User account is unavailable.");
+        // A salesperson is a restricted portal account, even if an old role
+        // still has workspace/accounting permissions assigned.
+        if ($user->role_code === 'sales_person') {
+            $allowed = ($request->isMethod('GET') && in_array($request->path(), [
+                'api/v1/auth/me', 'api/v1/sales-portal',
+            ], true)) || ($request->isMethod('POST') && in_array($request->path(), [
+                'api/v1/auth/logout', 'api/v1/sales-portal/customer-pos',
+            ], true));
+            abort_unless($allowed, 403, 'Salesperson access is limited to articles, selling prices and your customer POs.');
+        }
         $permissions = DB::table("role_permissions as rp")
             ->join("permissions as p", "p.id", "=", "rp.permission_id")
             ->join("users as u", "u.role_id", "=", "rp.role_id")
