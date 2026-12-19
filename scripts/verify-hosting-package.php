@@ -35,6 +35,23 @@ foreach (array_keys($listed) as $name) if (preg_match('~^erp\.supuncompanies\.co
 if (!$checkedFrontend) throw new RuntimeException('Compiled standalone barcode page missing.');
 if (!str_contains($zip->getFromName('erp.supuncompanies.com/.htaccess'), 'RewriteRule ^ index.html')) throw new RuntimeException('Client-route fallback missing.');
 if (!str_contains($zip->getFromName('START-HERE.md'), '/home/camymarket')) throw new RuntimeException('Expected hosting instructions missing.');
+if (str_contains(basename($archive), 'salesperson-update-')) {
+    foreach ([
+        'aerosoft360/app/Http/Controllers/Api/SalesPortalController.php',
+        'aerosoft360/database/migrations/2026_12_19_000001_restrict_salesperson_access.php',
+    ] as $name) if (!isset($listed[$name])) throw new RuntimeException('Missing salesperson update file: '.$name);
+    if (!str_contains($zip->getFromName('aerosoft360/routes/api.php'), "'/sales-portal/customer-pos'") ||
+        !str_contains($zip->getFromName('aerosoft360/app/Http/Middleware/TokenAuthenticate.php'), "'api/v1/sales-portal/customer-pos'")) {
+        throw new RuntimeException('Salesperson routes or API restriction missing.');
+    }
+    $portalBuilt = false;
+    foreach (array_keys($listed) as $name) if (str_ends_with($name, '.js') && str_starts_with($name, 'erp.supuncompanies.com/assets/')) {
+        $source = $zip->getFromName($name);
+        if (str_contains($source, '/sales-portal/customer-pos') && str_contains($source, 'Submit customer PO')) $portalBuilt = true;
+    }
+    if (!$portalBuilt) throw new RuntimeException('Built salesperson portal missing.');
+    if (!str_contains($zip->getFromName('START-HERE.md'), '2026_12_19_000001_restrict_salesperson_access.php --force')) throw new RuntimeException('Targeted salesperson installation instructions missing.');
+}
 $zip->close();
 echo json_encode(['archive'=>basename($archive),'files_verified'=>count($listed),'sha256'=>hash_file('sha256',$archive),
     'includes_credentials_or_business_database'=>false,'barcode_price_display'=>false,'hosting_paths_and_migrations_verified'=>true],JSON_PRETTY_PRINT).PHP_EOL;

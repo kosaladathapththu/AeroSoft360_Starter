@@ -6,17 +6,23 @@ const repository = path.resolve(__dirname, '..');
 const frontend = path.join(repository, 'frontend');
 const php = process.env.AEROSOFT_BUILD_PHP || 'D:/Software/Xammp/php/php.exe';
 const barcodeUpdate = process.argv.includes('--barcode-update');
-const isUpdate = process.argv.includes('--update') || barcodeUpdate;
+const salesPortalUpdate = process.argv.includes('--sales-portal-update');
+if (barcodeUpdate && salesPortalUpdate) throw new Error('Select one update type.');
+const isUpdate = process.argv.includes('--update') || barcodeUpdate || salesPortalUpdate;
 function run(binary, args, cwd = repository, env = process.env) {
   const result = spawnSync(binary, args, {cwd,env,stdio:'inherit'});
   if(result.error || result.status !== 0) throw new Error('Build step failed: '+path.basename(binary));
 }
+// Some CLI PHP installations ship ZIP but do not enable it in php.ini.
+const zipProbe = spawnSync(php, ['-r', 'exit(class_exists("ZipArchive") ? 0 : 1);']);
+const phpZipOptions = zipProbe.status === 0 ? [] : ['-d', 'extension=zip'];
+run(php, [...phpZipOptions, '-r', 'if (!class_exists("ZipArchive")) { fwrite(STDERR, "Enable the PHP ZIP extension before packaging.\\n"); exit(1); }']);
 run(process.execPath, [path.join(frontend,'node_modules/typescript/bin/tsc'),'-b'], frontend);
 run(process.execPath, [path.join(frontend,'node_modules/vite/bin/vite.js'),'build'], frontend, {...process.env,VITE_API_URL:'/api/v1'});
 const output = path.join(repository,'output/hosting');
 fs.mkdirSync(output,{recursive:true});
 const stamp = new Date().toISOString().replace(/[:.]/g,'-');
-const name = 'AeroSoft360-cPanel-'+(barcodeUpdate ? 'barcode-update-' : isUpdate ? 'update-' : 'staging-')+stamp;
+const name = 'AeroSoft360-cPanel-'+(salesPortalUpdate ? 'salesperson-update-' : barcodeUpdate ? 'barcode-update-' : isUpdate ? 'update-' : 'staging-')+stamp;
 const root = path.join(output,name);
 if(fs.existsSync(root)) throw new Error('Build directory already exists');
 fs.mkdirSync(root);
@@ -49,7 +55,7 @@ copy(path.join(repository,'deployment/cpanel/hosting-check.php'),path.join(app,'
 copy(path.join(frontend,'dist'),web);
 copy(path.join(repository,'deployment/cpanel/public/index.php'),path.join(web,'index.php'));
 copy(path.join(repository,'deployment/cpanel/public/.htaccess'),path.join(web,'.htaccess'));
-copy(path.join(repository,'deployment/cpanel',barcodeUpdate ? 'BARCODE-UPDATE.md' : isUpdate ? 'UPDATE-INSTRUCTIONS.md' : 'START-HERE.md'),path.join(root,'START-HERE.md'));
+copy(path.join(repository,'deployment/cpanel',salesPortalUpdate ? 'SALES-PORTAL-UPDATE.md' : barcodeUpdate ? 'BARCODE-UPDATE.md' : isUpdate ? 'UPDATE-INSTRUCTIONS.md' : 'START-HERE.md'),path.join(root,'START-HERE.md'));
 const manifest={created_at:new Date().toISOString(),target_host:'erp.supuncompanies.com',target_ip:'159.198.36.23',status:isUpdate ? 'application update; preserve live environment, database and runtime storage; administrator installation and verification required' : 'staging; credentials, database, TLS and framework-support prerequisites still required',files:[]};
 function inspect(directory) {
   for(const entry of fs.readdirSync(directory)) {
@@ -67,7 +73,7 @@ function inspect(directory) {
 inspect(root);
 fs.writeFileSync(path.join(root,'PACKAGE-MANIFEST.json'),JSON.stringify(manifest,null,2));
 const archive=path.join(output,name+'.zip');
-run(php,[path.join(repository,'scripts/zip-hosting.php'),root,archive]);
+run(php,[...phpZipOptions,path.join(repository,'scripts/zip-hosting.php'),root,archive]);
 const digest=crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
 fs.writeFileSync(archive+'.sha256',digest+'  '+path.basename(archive)+'\n');
 console.log(JSON.stringify({archive,bytes:fs.statSync(archive).size,sha256:digest,files:manifest.files.length},null,2));
