@@ -1,5 +1,6 @@
 import { stockAvailability } from "./stock-availability";
 import SalesPortal from './SalesPortal';
+import PoDecisionModal, { PoSource, PoAcceptance } from './PoSubmission';
 import { requestError } from './request-error';
 import CommissionCategoriesPage from "./CommissionCategoriesPage";
 import ItemSearchSelect from "./ItemSearchSelect";
@@ -944,6 +945,7 @@ function SalesPage({
     [editingArticle, setEditingArticle] = useState<any>(null),
     [editingPo, setEditingPo] = useState<any>(null),
     [convertingPo, setConvertingPo] = useState<any>(null),
+    [poDecision, setPoDecision] = useState<{ po: any; decision: 'accepted' | 'rejected' } | null>(null),
     [dispatchOrder, setDispatchOrder] = useState<any>(null),
     [poInvoiceOpen, setPoInvoiceOpen] = useState(false),
     [poDownloading, setPoDownloading] = useState<string | null>(null),
@@ -1353,7 +1355,7 @@ function SalesPage({
       "Production Cost",
       "Selling Price",
     ],
-    "Customer POs": ["PO", "Customer", "Salesperson", "Date", "Sale type", "Total", "Status"],
+    "Customer POs": ["PO / submission source", "Customer", "Salesperson", "Date", "Sale type", "Total", "Acceptance / progress"],
     "Sales Orders": ["Sales order", "Customer", "Salesperson", "Date", "Total", "Status"],
     Invoices: [
       "Invoice",
@@ -1552,6 +1554,12 @@ function SalesPage({
       </div>
       {error && <div className="error">{error}</div>}
       {orderConfirmation}
+      {page === 'Customer POs' && <section className="po-acceptance-summary" aria-label="Salesperson PO decisions">
+        <span className="po-decision-pending">Pending acceptance: <b>{data.pos.filter((p: any) => p.acceptance_status === 'pending').length}</b></span>
+        <span className="po-decision-accepted">Accepted: <b>{data.pos.filter((p: any) => p.acceptance_status === 'accepted').length}</b></span>
+        <span className="po-decision-rejected">Rejected: <b>{data.pos.filter((p: any) => p.acceptance_status === 'rejected').length}</b></span>
+        <p>Salesperson portal requests need an Accept or Reject decision. Acceptance allows sales order creation; rejection blocks processing.</p>
+      </section>}
       {page === "Collections" && collectionNotice && <div className="success-message" role="status">{collectionNotice}</div>}
       {["Debtors Aging", "Customers"].includes(page) && permissions.includes("accounting.manage") && (
         <div className="opening-balance-toolbar">
@@ -1789,6 +1797,8 @@ function SalesPage({
                               ? "Collections Due"
                               : page,
                             r,
+                            permissions.includes('accounting.manage') ? (po, decision) => setPoDecision({ po, decision }) : undefined,
+                            po => setViewing(po),
                           )}
                           <td data-label={page === "Collections" && collectionView === "due" ? "Actions" : undefined}>
                             <div className="row-actions" onClick={event => event.stopPropagation()}>
@@ -1829,9 +1839,9 @@ function SalesPage({
                                   )}
                                 </button>
                               )}
-                              {page === "Customer POs" && r.status === "draft" && (
+                              {page === "Customer POs" && r.status === "draft" && (r.submission_source !== 'salesperson_portal' || r.acceptance_status === 'accepted') && (
                                 <button className="approve" onClick={() => setConvertingPo(r)}>
-                                  <Check /> Review &amp; create
+                                  <Check /> {r.submission_source === 'salesperson_portal' ? 'Create sales order' : 'Review & create'}
                                 </button>
                               )}
                               {page === "Sales Orders" &&
@@ -2246,6 +2256,7 @@ function SalesPage({
           }}
         />
       )}
+      {poDecision && <PoDecisionModal po={poDecision.po} decision={poDecision.decision} close={() => setPoDecision(null)} save={async body => { await post(`customer-pos/${poDecision.po.id}/acceptance`, body); }} />}
       {convertingPo && (
         <ConvertPoModal
           po={convertingPo}
@@ -2712,7 +2723,7 @@ function SalesTransactionEditModal({
     </ModalShell>
   );
 }
-function salesCells(page: string, r: any) {
+function salesCells(page: string, r: any, onPoDecision?: (po: any, decision: 'accepted' | 'rejected') => void, onViewPo?: (po: any) => void) {
   if (page === "Customers")
     return (
       <>
@@ -2799,6 +2810,8 @@ function salesCells(page: string, r: any) {
           <b>{invoiceReference(r)}</b>
           <br />
           <small>{r.customer_po_reference || "No customer reference"}</small>
+          {onViewPo && <button type="button" className="po-view-button" aria-label={`View PO ${r.number}`} onClick={() => onViewPo(r)}><Eye size={16} /> View PO</button>}
+          <PoSource po={r} />
         </td>
         <td>{r.customer_name}</td>
         <td>{r.rep_name}</td>
@@ -2815,7 +2828,14 @@ function salesCells(page: string, r: any) {
           )}
         </td>
         <td>{money(r.total)}</td>
-        <td>{status(r.status)}</td>
+        <td>
+          <PoAcceptance po={r} />
+          <small className="po-progress-note">Progress: {r.status === 'draft' ? 'Not converted to sales order' : String(r.status).replace(/_/g, ' ')}</small>
+          {r.submission_source === 'salesperson_portal' && r.status === 'draft' && onPoDecision && <div className="po-decision-actions">
+            {r.acceptance_status !== 'accepted' && <button type="button" onClick={() => onPoDecision(r, 'accepted')}>Accept PO</button>}
+            {r.acceptance_status !== 'rejected' && <button type="button" className="po-reject-action" onClick={() => onPoDecision(r, 'rejected')}>Reject PO</button>}
+          </div>}
+        </td>
       </>
     );
   if (page === "Sales Orders")

@@ -38,6 +38,8 @@ if (!str_contains($zip->getFromName('START-HERE.md'), '/home/camymarket')) throw
 if (str_contains(basename($archive), 'salesperson-update-')) {
     foreach ([
         'aerosoft360/app/Http/Controllers/Api/SalesPortalController.php',
+        'aerosoft360/app/Http/Controllers/Api/CustomerPoReviewController.php',
+        'aerosoft360/app/Services/Accounting/CustomerPoReviewService.php',
         'aerosoft360/database/migrations/2026_12_19_000001_restrict_salesperson_access.php',
     ] as $name) if (!isset($listed[$name])) throw new RuntimeException('Missing salesperson update file: '.$name);
     if (!str_contains($zip->getFromName('aerosoft360/routes/api.php'), "'/sales-portal/customer-pos'") ||
@@ -47,7 +49,7 @@ if (str_contains(basename($archive), 'salesperson-update-')) {
     $portalBuilt = false;
     foreach (array_keys($listed) as $name) if (str_ends_with($name, '.js') && str_starts_with($name, 'erp.supuncompanies.com/assets/')) {
         $source = $zip->getFromName($name);
-        if (str_contains($source, '/sales-portal/customer-pos') && str_contains($source, 'Submit customer PO')) $portalBuilt = true;
+        if (str_contains($source, '/sales-portal/customer-pos') && str_contains($source, 'Create customer PO')) $portalBuilt = true;
     }
     if (!$portalBuilt) throw new RuntimeException('Built salesperson portal missing.');
     if (!str_contains($zip->getFromName('START-HERE.md'), '2026_12_19_000001_restrict_salesperson_access.php --force')) throw new RuntimeException('Targeted salesperson installation instructions missing.');

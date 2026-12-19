@@ -56,6 +56,7 @@ class SalesController
                 $po->lines = $poLines->get($po->id, collect())->values();
                 return $po;
             });
+        app(\App\Services\Accounting\CustomerPoReviewService::class)->annotate($pos);
         $reviews = DB::table("audit_logs")
             ->where("event", "sales_order.reviewed")
             ->where("entity_type", "sales_order")
@@ -547,7 +548,7 @@ class SalesController
             "lines.*.quantity" => "required|numeric|gt:0",
             "lines.*.rate" => "nullable|numeric|min:0",
         ]);
-        $po = DB::transaction(function () use ($d) {
+        $po = DB::transaction(function () use ($d, $r) {
             $customerId = $d["customer_id"] ?? null;
             if (!$customerId) {
                 $sequence = DB::table("customers")->count() + 1;
@@ -666,6 +667,13 @@ class SalesController
                     "cash_amount" => $cash,
                     "credit_amount" => $total - $cash,
                 ]);
+            $actor = $r->attributes->get('auth_user');
+            if ($actor && isset($actor->role_code) && $actor->role_code !== 'sales_person') {
+                DB::table('audit_logs')->insert([
+                    'event'=>'customer_po.created', 'entity_type'=>'customer_po', 'entity_id'=>$id,
+                    'payload'=>json_encode(['user_id'=>$actor->id, 'user_name'=>$actor->name ?? null]), 'created_at'=>now(),
+                ]);
+            }
             return DB::table("customer_pos")->find($id);
         }, 3);
         return response()->json($po, 201);
@@ -690,7 +698,7 @@ class SalesController
             "lines.*.quantity" => "required|numeric|gt:0",
             "lines.*.rate" => "nullable|numeric|min:0",
         ]);
-        $po = DB::transaction(function () use ($d, $id) {
+        $po = DB::transaction(function () use ($d, $id, $r) {
             $po = DB::table("customer_pos")->lockForUpdate()->find($id);
             abort_unless($po, 404, "Customer PO not found.");
             abort_if(
@@ -799,6 +807,7 @@ class SalesController
                     "credit_amount" => $total - $cash,
                     "updated_at" => now(),
                 ]);
+            app(\App\Services\Accounting\CustomerPoReviewService::class)->reopenAfterEdit($id, $r->attributes->get('auth_user'));
             return DB::table("customer_pos")->find($id);
         });
         return response()->json($po);
@@ -855,6 +864,7 @@ class SalesController
             $po = DB::table("customer_pos")->lockForUpdate()->find($id);
             abort_unless($po, 404, "Customer PO not found.");
             abort_if($po->status !== "draft", 422, "Only a draft customer PO can be converted.");
+            app(\App\Services\Accounting\CustomerPoReviewService::class)->assertAccepted($po);
             $expected = [];
             foreach (DB::table("customer_po_lines")->where("customer_po_id", $id)->get() as $line) {
                 $items = DB::table("article_set_items")->where(

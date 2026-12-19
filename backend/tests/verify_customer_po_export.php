@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\CustomerPoExportController;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 $tables = [
+    'audit_logs' => ['event', 'entity_type', 'entity_id', 'payload', 'created_at'],
     "customers" => ["code", "name", "phone", "address"],
     "sales_representatives" => ["name"],
     "articles" => ["code", "name"],
@@ -116,10 +117,16 @@ function check($value, $message)
     }
     echo "PASS $message\n";
 }
+DB::table('audit_logs')->insert([
+    ['event'=>'salesperson.po_submitted','entity_type'=>'customer_po','entity_id'=>1,'payload'=>json_encode(['user_id'=>10,'user_name'=>'Bhagya']),'created_at'=>'2026-12-19 10:00:00'],
+    ['event'=>'customer_po.acceptance','entity_type'=>'customer_po','entity_id'=>1,'payload'=>json_encode(['decision'=>'rejected','reason'=>'Check sizes','user_id'=>20,'user_name'=>'Administrator']),'created_at'=>'2026-12-19 11:00:00'],
+]);
 $exporter = new CustomerPoExporter();
 $book = $exporter->make();
 $summary = $book->getSheetByName("PO Summary");
 $items = $book->getSheetByName("PO Items");
+check($summary->getCell('N6')->getValue()==='Salesperson portal' && $summary->getCell('O6')->getValue()==='Bhagya', 'export identifies source and actual submitter');
+check($summary->getCell('Q6')->getValue()==='Rejected' && $summary->getCell('R6')->getValue()==='Check sizes' && $summary->getCell('S6')->getValue()==='Administrator', 'export includes acceptance decision, reason and reviewer');
 check($book->getSheetCount() === 2, "summary and item worksheets");
 check(
     $summary->getCell("A6")->getValue() === "CPO-1" &&

@@ -28,7 +28,7 @@ final class SalesPortalController
             ->join('article_set_templates as s', 's.id', '=', 'i.set_template_id')
             ->join('articles as a', 'a.id', '=', 's.article_id')
             ->where('s.status', 'active')->where('a.status', 'active')
-            ->select('i.id', 's.article_id', 's.name as pack_name', 'i.size_label', 'i.colours', 'i.unit_price', 'i.quantity')
+            ->select('i.id', 'i.set_template_id', 's.article_id', 's.name as pack_name', 'i.size_label', 'i.colours', 'i.unit_price', 'i.quantity')
             ->when(Schema::hasColumn('article_set_items', 'price_available'), fn($q) => $q->addSelect('i.price_available'))
             ->orderBy('i.sort_order')->get();
         $pos = DB::table('customer_pos as p')->join('customers as c', 'c.id', '=', 'p.customer_id')
@@ -41,6 +41,7 @@ final class SalesPortalController
             ->get(['l.customer_po_id', 'a.code as article_code', 'i.size_label', 'l.colour', 'l.pieces', 'l.rate', 'l.line_total'])
             ->groupBy('customer_po_id');
         foreach ($pos as $po) $po->lines = $lines->get($po->id, collect())->values();
+        app(\App\Services\Accounting\CustomerPoReviewService::class)->annotate($pos);
         return response()->json([
             'articles' => $articles, 'items' => $items, 'pos' => $pos,
             'customers' => DB::table('customers')->where('status', 'active')->orderBy('name')->get(['id', 'code', 'name', 'phone', 'address']),
@@ -90,7 +91,7 @@ final class SalesPortalController
             $po = $response->getData();
             DB::table('audit_logs')->insert([
                 'event' => 'salesperson.po_submitted', 'entity_type' => 'customer_po', 'entity_id' => $po->id,
-                'payload' => json_encode(['user_id' => $request->attributes->get('auth_user')->id, 'sales_rep_id' => $rep]), 'created_at' => now(),
+                'payload' => json_encode(['user_id' => $request->attributes->get('auth_user')->id, 'user_name' => $request->attributes->get('auth_user')->name, 'sales_rep_id' => $rep]), 'created_at' => now(),
             ]);
             return $response;
         }, 3);

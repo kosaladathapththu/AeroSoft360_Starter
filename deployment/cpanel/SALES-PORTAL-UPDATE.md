@@ -93,16 +93,32 @@ open **Y-mac** and sign in with the salesperson account. Verify:
 
 - The dedicated portal has **Create PO**, **Price list** and **My POs**.
 - Article search, size/colour selection and selling prices work at phone width.
+- PO creation follows **Customer > Items > Review**, with collapsible article rows,
+  **Complete set** and **Customize sizes & colours**. Complete sets use original
+  pack quantities for every selected colour; custom sizes use per-colour pieces.
+  Check both methods and their piece/value totals before operational use.
 - No production costs, accounting screens or stock management are available.
 - Add quantities, select a registered customer, review the total and submit a
   clearly identified test PO approved by the company.
 - The new PO appears in that person's **My POs** and the administrator's existing
   **Sales > Customer POs** queue, awaiting company processing.
 - Another salesperson cannot see that PO. Signing out prevents further access.
+- In the company's **Customer POs**, verify the source, submitter and submission
+  time. New portal requests show **Pending acceptance**, with **Accept PO** and
+  **Reject PO** beside the decision. Rejection requires a reason. The salesperson
+  sees the decision and reason in **My POs**. Acceptance does not create an order;
+  use **Create sales order** afterwards. Pending/rejected requests cannot be
+  converted or invoiced directly. Editing a decided draft requires acceptance
+  again. Source and decisions are kept in existing audit logs; no additional
+  migration is needed for this workflow. Earlier records without a source audit
+  are labelled as unrecorded rather than attributed to a guessed submitter.
+- **View PO** is shown in the first column under every PO number, so details can
+  be opened without scrolling to the Actions column. Viewing a PO does not accept
+  or reject it or change its contents.
 - An administrator can still open the existing ERP and process POs normally.
 
 Submitted POs use the logged-in salesperson and current catalogue selling prices.
-They remain drafts for company processing. Submitting a PO does not invoice,
+They remain drafts pending company acceptance and processing. Submitting a PO does not invoice,
 receive payment or change inventory. Salespeople cannot edit/delete/convert POs.
 
 Local checks passed for account registration/login/logout, API restrictions,

@@ -1,0 +1,18 @@
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
+const ts = require('typescript'), React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
+const mod = {};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/PoSubmission.tsx'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText, { exports: mod, require: name => name.endsWith('.css') ? {} : require(name) });
+const po = { id: 1, number: 'CPO-1', customer_name: 'Customer', rep_name: 'Bhagya', total: 100, lines: [], submission_source: 'salesperson_portal', submission_source_label: 'Salesperson portal', submitted_by: 'Bhagya', submitted_at: '2026-12-19 12:30:00', acceptance_status: 'pending', acceptance_label: 'Pending acceptance' };
+const source = renderToStaticMarkup(React.createElement(mod.PoSource, { po }));
+assert(source.includes('Salesperson portal') && source.includes('Submitted by Bhagya') && source.includes('12:30:00'));
+const pending = renderToStaticMarkup(React.createElement(mod.PoAcceptance, { po }));
+assert(pending.includes('Pending acceptance') && pending.includes('po-decision-pending'));
+const reject = renderToStaticMarkup(React.createElement(mod.PoAcceptance, { po: { ...po, acceptance_status: 'rejected', acceptance_label: 'Rejected', acceptance_reason: 'Check the sizes', reviewed_by: 'Admin', reviewed_at: '2026-12-19 13:00:00' } }));
+assert(reject.includes('Rejected') && reject.includes('Check the sizes') && reject.includes('Decision by Admin'));
+assert(renderToStaticMarkup(React.createElement(mod.PoAcceptance, { po: { ...po, acceptance_status: 'accepted', acceptance_label: 'Accepted' } })).includes('po-decision-accepted'));
+const dialog = renderToStaticMarkup(React.createElement(mod.default, { po, decision: 'rejected', close() {}, save: async () => {} }));
+assert(dialog.includes('role="dialog"') && dialog.includes('Rejection reason (required)') && dialog.includes('Confirm rejection'));
+assert(dialog.includes('blocked from sales order creation and invoicing'));
+assert(renderToStaticMarkup(React.createElement(mod.default, { po, decision: 'accepted', close() {}, save: async () => {} })).includes('separate step'));
+assert(renderToStaticMarkup(React.createElement(mod.PoSource, { po: {} })).includes('source not recorded'));
+console.log('8 PO source, acceptance and decision dialog rendering checks passed.');

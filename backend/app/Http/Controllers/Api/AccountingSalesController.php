@@ -1493,6 +1493,7 @@ final class AccountingSalesController extends Controller
                 422,
                 "This customer PO is already closed.",
             );
+            app(\App\Services\Accounting\CustomerPoReviewService::class)->assertAccepted($po);
             DB::table("customer_pos")
                 ->where("id", $id)
                 ->update(["sale_type" => $data["sale_type"], "updated_at" => now()]);

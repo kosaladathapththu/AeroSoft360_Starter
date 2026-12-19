@@ -29,6 +29,7 @@ final class CustomerPoExporter
                 $query->where("po.id", $id);
             }
             $orders = $query->get();
+            app(\App\Services\Accounting\CustomerPoReviewService::class)->annotate($orders);
             abort_if($id !== null && $orders->isEmpty(), 404, "Customer PO not found.");
             $lines = DB::table("customer_po_lines as line")
                 ->join("articles as article", "article.id", "=", "line.article_id")
@@ -63,7 +64,7 @@ final class CustomerPoExporter
                 $id === null
                     ? "All customer POs · all dates and statuses"
                     : "Customer PO: " . $orders->first()->number;
-            $this->heading($summary, "CUSTOMER PURCHASE ORDERS", $scope, 13);
+            $this->heading($summary, "CUSTOMER PURCHASE ORDERS", $scope, 20);
             $this->row($summary, 5, [
                 "PO number",
                 "Customer reference",
@@ -78,6 +79,7 @@ final class CustomerPoExporter
                 "Cash amount (LKR)",
                 "Pieces",
                 "PO total (LKR)",
+                "Submission source", "Submitted by", "Submitted at", "Acceptance", "Decision reason", "Reviewed by", "Reviewed at",
             ]);
             $row = 6;
             foreach ($orders as $order) {
@@ -95,6 +97,8 @@ final class CustomerPoExporter
                     (float) ($order->cash_amount ?? 0),
                     $pieces->get($order->id, 0.0),
                     (float) $order->total,
+                    $order->submission_source_label, $order->submitted_by, $order->submitted_at,
+                    $order->acceptance_label, $order->acceptance_reason, $order->reviewed_by, $order->reviewed_at,
                 ]);
             }
             $this->row($summary, $row, [
@@ -124,7 +128,7 @@ final class CustomerPoExporter
                 ->getStyle("M6:M$row")
                 ->getNumberFormat()
                 ->setFormatCode("#,##0.00");
-            $this->finish($summary, 13, $row - 1);
+            $this->finish($summary, 20, $row - 1);
             $items = $book->createSheet()->setTitle("PO Items");
             $this->heading(
                 $items,
