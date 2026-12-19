@@ -13,7 +13,7 @@ $tables = [
     'roles'=>['code','name','created_at','updated_at'], 'permissions'=>['code'], 'role_permissions'=>['role_id','permission_id'],
     'users'=>['role_id','sales_rep_id','name','email','active','password','created_at','updated_at'],
     'access_tokens'=>['user_id','token_hash','expires_at','last_used_at','created_at','updated_at'],
-    'customers'=>['code','name','phone','address','status'], 'sales_representatives'=>['code','name','status'],
+    'customers'=>['code','name','phone','address','status'], 'sales_representatives'=>['code','name','status','channel','default_commission_rate','created_at','updated_at'],
     'articles'=>['code','name','category','status','production_cost','selling_price'],
     'article_set_templates'=>['article_id','name','status'],
     'article_set_items'=>['set_template_id','size_label','colours','unit_price','quantity','price_available','production_cost','sort_order'],
@@ -91,7 +91,33 @@ $registration=['role_id'=>1,'sales_rep_id'=>4,'name'=>'Separate salesperson','em
 $registered=httpPortal('POST','/users','admin',$registration);
 verifyPortal($registered->getStatusCode()===201 && !str_contains($registered->getContent(),'password'),'Administrator registers a separate login without returning password fields');
 verifyPortal(httpPortal('POST','/users','admin',array_replace($registration,['email'=>'duplicate@example.test']))->getStatusCode()===422,'One salesperson profile cannot be shared by multiple logins');
-verifyPortal(httpPortal('POST','/users','admin',array_replace($registration,['email'=>'unlinked@example.test','sales_rep_id'=>null]))->getStatusCode()===422,'Salesperson registration requires a linked profile');
+$profilesBefore = DB::table('sales_representatives')->count();
+$automaticRegistration = array_replace($registration, ['name'=>'Automatic salesperson', 'email'=>'automatic@example.test']);
+unset($automaticRegistration['sales_rep_id']);
+$automatic = httpPortal('POST','/users','admin',$automaticRegistration);
+verifyPortal($automatic->getStatusCode()===201, 'Salesperson can be registered without manual linking');
+$automaticUser = json_decode($automatic->getContent(),true);
+$automaticId = (int)$automaticUser['sales_rep_id'];
+verifyPortal($automaticId > 0 && DB::table('sales_representatives')->count()===$profilesBefore+1 &&
+    DB::table('sales_representatives')->where('id',$automaticId)->value('name')==='Automatic salesperson', 'Registration creates a dedicated salesperson identity automatically');
+$automaticLogin = json_decode(httpPortal('POST','/auth/login',null,['email'=>'automatic@example.test','password'=>'FixtureOnly123'])->getContent(),true);
+verifyPortal(httpPortal('GET','/sales-portal',$automaticLogin['token'])->getStatusCode()===200, 'Automatically registered salesperson can open the portal');
+DB::table('article_set_templates')->where('id',1)->update(['status'=>'active']);
+$automaticPo = httpPortal('POST','/sales-portal/customer-pos',$automaticLogin['token'],$base);
+verifyPortal($automaticPo->getStatusCode()===201 && (int)json_decode($automaticPo->getContent(),true)['sales_rep_id']===$automaticId, 'Automatic identity owns submitted customer POs');
+$editAutomatic = array_replace($automaticRegistration,['name'=>'Renamed login','password'=>null,'sales_rep_id'=>null]);
+$editedAutomatic = httpPortal('PUT','/users/'.$automaticUser['id'],'admin',$editAutomatic);
+verifyPortal($editedAutomatic->getStatusCode()===200 && (int)json_decode($editedAutomatic->getContent(),true)['sales_rep_id']===$automaticId && DB::table('sales_representatives')->count()===$profilesBefore+1, 'Editing without a selector preserves identity and creates no duplicate');
+$automaticHistory = json_decode(httpPortal('GET','/sales-portal',$automaticLogin['token'])->getContent(),true);
+verifyPortal(count($automaticHistory['pos'])===1, 'Existing PO history stays visible after account editing');
+$existingUser = DB::table('users')->where('id',4)->first();
+$editExisting = array_replace($registration,['sales_rep_id'=>null,'password'=>null]);
+verifyPortal(httpPortal('PUT','/users/'.$existingUser->id,'admin',$editExisting)->getStatusCode()===200 && (int)DB::table('users')->where('id',$existingUser->id)->value('sales_rep_id')===4, 'Legacy manually linked accounts keep their original identity');
+$convert = ['role_id'=>1,'name'=>'Converted account','email'=>'u2@example.test','active'=>true];
+$converted = httpPortal('PUT','/users/2','admin',$convert);
+verifyPortal($converted->getStatusCode()===200 && (int)json_decode($converted->getContent(),true)['sales_rep_id']>0, 'An unlinked existing account gains its salesperson identity when saved');
+$beforeInvalid = DB::table('sales_representatives')->count();
+verifyPortal(httpPortal('POST','/users','admin',array_replace($automaticRegistration,['password'=>'short']))->getStatusCode()===422 && DB::table('sales_representatives')->count()===$beforeInvalid, 'Invalid registration leaves no orphan salesperson profile');
 $login=httpPortal('POST','/auth/login',null,['email'=>'separate@example.test','password'=>'FixtureOnly123']);
 verifyPortal($login->getStatusCode()===200,'Registered salesperson can sign in with their own credentials');
 $loginData=json_decode($login->getContent(),true);

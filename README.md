@@ -2,7 +2,7 @@
 
 ## Salesperson logins and phone ordering (19 December 2026)
 
-Administrators can register each salesperson with a separate email and password. First create their profile in **Master Data > Salespersons**, then open **Administration > Access Control > Users > Add user**, choose **Salesperson** as the role and select their **Linked salesperson**. Each profile can be linked to only one login. Accounts can be disabled or their passwords reset through the existing user management screen.
+Administrators can register each salesperson directly in **Administration > Access Control > Users > Add user** with a separate email and password and the **Salesperson** role. No separate salesperson registration or manual linking is required. The application creates the internal salesperson identity automatically when saving the login, so PO ownership remains compatible with the existing ERP. Existing accounts keep their original identity and PO history when edited. Accounts can be disabled or their passwords reset through the existing user management screen.
 
 Signing in with this role opens the dedicated responsive sales portal on phones and desktops. It includes searchable articles and per-size selling prices, a customer PO form with size/colour selection, editable piece quantities, cash/credit terms, a total for review, and the salesperson's own PO history. Customers must already be registered by the company. Orders enter the existing company Customer POs queue as drafts for processing; submission does not invoice, collect payment or change inventory. PO history labels these drafts as awaiting company processing.
 

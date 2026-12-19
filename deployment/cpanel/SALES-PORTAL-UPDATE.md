@@ -75,12 +75,13 @@ the ERP domain's PHP process/OPcache through the hosting controls.
 ## 4. Create one login per salesperson
 
 1. Sign in as Administrator.
-2. In **Master Data > Salespersons**, create or find the active salesperson profile.
-3. Open **Administration > Access Control > Users > Add user**.
-4. Enter their name, unique email and a private password of at least 8 characters.
-5. Select role **Salesperson**, select the matching **Linked salesperson**, enable
-   the account and save. Each profile is linked to one login.
-6. Give that person their credentials privately and the HTTPS website address.
+2. Open **Administration > Access Control > Users > Add user**.
+3. Enter their name, unique email and a private password of at least 8 characters.
+4. Select role **Salesperson**, enable the account and save. No separate
+   salesperson registration or manual linking is required. The internal identity
+   for PO ownership is created automatically. Existing accounts retain their
+   original identities and PO history when edited.
+5. Give that person their credentials privately and the HTTPS website address.
 
 Do not grant Accounting or Administrator roles to a salesperson. The company
 must register customers before salespeople can select them on a PO.

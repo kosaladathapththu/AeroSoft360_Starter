@@ -7670,7 +7670,6 @@ function AccessPage({
           name: f.get("name"),
           email: f.get("email"),
           role_id: Number(f.get("role_id")),
-          sales_rep_id: f.get("sales_rep_id") ? Number(f.get("sales_rep_id")) : null,
           password: f.get("password") || null,
           active: f.get("active") === "on",
         };
@@ -7766,7 +7765,7 @@ function AccessPage({
               <thead>
                 <tr>
                   {(tab === "users"
-                    ? ["User", "Email", "Role", "Linked salesperson", "Status"]
+                    ? ["User", "Email", "Role", "Status"]
                     : ["Role", "Code", "Permissions", "Assigned users"]
                   ).map((h) => (
                     <th key={h}>{h}</th>
@@ -7792,7 +7791,6 @@ function AccessPage({
                           </td>
                           <td>{row.email}</td>
                           <td>{row.role_name}</td>
-                          <td>{row.sales_rep_name || "Not linked"}</td>
                           <td>{status(row.active ? "active" : "inactive")}</td>
                         </>
                       ) : (
@@ -7810,7 +7808,7 @@ function AccessPage({
                           {tab === "users" && <>
                             <button className="icon-action view" title="View user access" aria-label={`View access for ${row.name}`} onClick={() => {
                               const role = data.roles.find((r: any) => r.id === row.role_id);
-                              setAccessDetails({name: row.name, email: row.email, role: row.role_name, login_access: row.active ? "Enabled" : "Disabled", linked_salesperson: row.sales_rep_name || "Not linked", permissions: data.permissions.filter((p: any) => role?.permission_ids.includes(p.id)).map((p: any) => p.name || p.code).join(", ") || "No assigned permissions", password: "Set a new password using Reset password"});
+                              setAccessDetails({name: row.name, email: row.email, role: row.role_name, login_access: row.active ? "Enabled" : "Disabled", permissions: row.role_code === 'sales_person' ? 'Articles, selling prices and own customer POs' : data.permissions.filter((p: any) => role?.permission_ids.includes(p.id)).map((p: any) => p.name || p.code).join(", ") || "No assigned permissions", password: "Set a new password using Reset password"});
                             }}><Eye /></button>
                             <button className="secondary-action" title="Set a new login password" onClick={() => { setAccessMessage(""); setPasswordUser(row); }}>Reset password</button>
                           </>}
@@ -7895,17 +7893,6 @@ function AccessPage({
                       </select>
                     </label>
                     <label>
-                      Linked salesperson
-                      <select name="sales_rep_id" defaultValue={record.sales_rep_id || ""}>
-                        <option value="">Not a salesperson login</option>
-                        {(data.sales_reps || []).map((rep: any) => (
-                          <option value={rep.id} key={rep.id}>
-                            {representativeReference(rep)} — {rep.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
                       Password
                       <input
                         name="password"
@@ -7919,8 +7906,8 @@ function AccessPage({
                     </label>
                   </div>
                   <p className="report-note">
-                    For a salesperson login, choose the Salesperson role and link the matching
-                    salesperson profile. They can view articles and selling prices and submit
+                    For a salesperson login, choose the Salesperson role. No separate salesperson
+                    registration or linking is needed. They can view articles and selling prices and submit
                     customer POs from their phone. Costs and other ERP functions are blocked.
                   </p>
                   <label className="access-check">

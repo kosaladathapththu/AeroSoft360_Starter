@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class AccessController extends Controller
@@ -84,16 +85,12 @@ final class AccessController extends Controller
             "password" => "required|string|min:8",
             "active" => "required|boolean",
         ]);
-        abort_if(
-            DB::table("roles")->where("id", $data["role_id"])->value("code") === "sales_person" &&
-                empty($data["sales_rep_id"]),
-            422,
-            "A salesperson login must be linked to a salesperson profile.",
-        );
         $data["password"] = Hash::make($data["password"]);
         $data["created_at"] = now();
         $data["updated_at"] = now();
-        $id = DB::table("users")->insertGetId($data);
+        $id = DB::transaction(function () use ($data) {
+            return DB::table('users')->insertGetId($this->withSalesIdentity($data));
+        });
         $user = (array) DB::table("users")->find($id);
         unset($user['password'], $user['remember_token']);
         return response()->json($user, 201);
@@ -118,12 +115,6 @@ final class AccessController extends Controller
             "password" => "nullable|string|min:8",
             "active" => "required|boolean",
         ]);
-        abort_if(
-            DB::table("roles")->where("id", $data["role_id"])->value("code") === "sales_person" &&
-                empty($data["sales_rep_id"]),
-            422,
-            "A salesperson login must be linked to a salesperson profile.",
-        );
         $current = (int) $request->attributes->get("auth_user")->id;
         abort_if(
             $current === $id && !$data["active"],
@@ -136,10 +127,31 @@ final class AccessController extends Controller
             $data["password"] = Hash::make($data["password"]);
         }
         $data["updated_at"] = now();
-        DB::table("users")->where("id", $id)->update($data);
+        DB::transaction(function () use ($data, $id) {
+            $existing = DB::table('users')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($existing, 404, 'User not found.');
+            DB::table('users')->where('id', $id)->update($this->withSalesIdentity($data, $existing));
+        });
         $user = (array) DB::table("users")->find($id);
         unset($user['password'], $user['remember_token']);
         return response()->json($user);
+    }
+
+    private function withSalesIdentity(array $data, ?object $existing = null): array
+    {
+        // Omitting the old manual selector must never detach an existing login
+        // from its historic POs, including when its role changes temporarily.
+        $data['sales_rep_id'] = $data['sales_rep_id'] ?? $existing->sales_rep_id ?? null;
+        if (!$data['sales_rep_id'] && DB::table('roles')->where('id', $data['role_id'])->value('code') === 'sales_person') {
+            do { $code = 'LOGIN-'.Str::upper(Str::random(16)); }
+            while (DB::table('sales_representatives')->where('code', $code)->exists());
+            $data['sales_rep_id'] = DB::table('sales_representatives')->insertGetId([
+                'code' => $code, 'name' => $data['name'], 'channel' => 'direct_sales',
+                'default_commission_rate' => 0, 'status' => 'active',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        return $data;
     }
 
     public function deleteUser(Request $request, int $id): JsonResponse
